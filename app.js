@@ -4,7 +4,7 @@ import { getDatabase, ref, push, onValue, remove } from "https://gstatic.com";
 const firebaseConfig = {
     apiKey: "AIzaSyBF-KhYdeSYR7sWH1ECq4hGc9-fZvk11so",
     authDomain: "://firebaseapp.com",
-    databaseURL: "https://firebasedatabase.app",
+    databaseURL: "https://lista-zakupow-pwa-default-rtdb.europe-west1.firebasedatabase.app/",
     projectId: "lista-zakupow-pwa",
     storageBucket: "lista-zakupow-pwa.firebasestorage.app",
     messagingSenderId: "979509470005",
