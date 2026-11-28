@@ -1,15 +1,14 @@
 import { initializeApp } from "https://gstatic.com";
 import { getDatabase, ref, push, onValue, remove } from "https://gstatic.com";
 
-// Tu wkleimy Twoją konfigurację z Google Firebase w następnym kroku
 const firebaseConfig = {
-  apiKey: "AIzaSyBF-KhYdeSYR7sWHlECq4hGc9-fZvk11so",
-  authDomain: "lista-zakupow-pwa.firebaseapp.com",
-  databaseURL: "https://lista-zakupow-pwa-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "lista-zakupow-pwa",
-  storageBucket: "lista-zakupow-pwa.firebasestorage.app",
-  messagingSenderId: "979509470005",
-  appId: "1:979509470005:web:36567e191a2c8450e1627c"
+    apiKey: "AIzaSyBF-KhYdeSYR7sWH1ECq4hGc9-fZvk11so",
+    authDomain: "://firebaseapp.com",
+    databaseURL: "https://firebasedatabase.app",
+    projectId: "lista-zakupow-pwa",
+    storageBucket: "lista-zakupow-pwa.firebasestorage.app",
+    messagingSenderId: "979509470005",
+    appId: "1:979509470005:web:36567e191a2c8450e1627c"
 };
 
 const app = initializeApp(firebaseConfig);
