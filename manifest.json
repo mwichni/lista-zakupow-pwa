@@ -1,0 +1,16 @@
+{
+  "short_name": "Lista Zakupów",
+  "name": "Moja Wspólna Lista Zakupów",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "theme_color": "#4CAF50",
+  "orientation": "portrait"
+}
