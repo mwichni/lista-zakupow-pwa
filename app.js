@@ -28,14 +28,15 @@ addBtn.addEventListener("click", () => {
 });
 
 onValue(listInDB, function(snapshot) {
+    shoppingListEl.innerHTML = ""; // Czyszczenie listy przed odświeżeniem
+    
     if (snapshot.exists()) {
         const itemsArray = Object.entries(snapshot.val());
-        shoppingListEl.innerHTML = "";
         
         for (let i = 0; i < itemsArray.length; i++) {
             let currentItem = itemsArray[i];
-            let itemID = currentItem[0];
-            let itemValue = currentItem[1];
+            let itemID = currentItem[0];    // Unikalny klucz z bazy danych
+            let itemValue = currentItem[1]; // Tekst produktu (np. "Chleb")
             
             let newEl = document.createElement("li");
             newEl.textContent = itemValue;
@@ -44,6 +45,7 @@ onValue(listInDB, function(snapshot) {
             deleteBtn.textContent = "X";
             deleteBtn.className = "delete-btn";
             
+            // Bezpieczne usuwanie przedmiotu z chmury
             deleteBtn.addEventListener("click", function() {
                 const exactLocationOfItemInDB = ref(database, `shoppingList/${itemID}`);
                 remove(exactLocationOfItemInDB);
@@ -56,6 +58,7 @@ onValue(listInDB, function(snapshot) {
         shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
     }
 });
+
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
