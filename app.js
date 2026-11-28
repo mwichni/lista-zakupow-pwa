@@ -36,7 +36,7 @@ onValue(listInDB, function(snapshot) {
         for (let i = 0; i < itemsArray.length; i++) {
             let currentItem = itemsArray[i];
             
-            // OTO TE INDEKSY: [0] pobiera kod bazy, a [1] pobiera tekst produktu
+            // POPRAWIONE LINIE Z INDEKSAMI:
             let itemID = currentItem[0];    
             let itemValue = currentItem[1]; 
             
