@@ -28,15 +28,17 @@ addBtn.addEventListener("click", () => {
 });
 
 onValue(listInDB, function(snapshot) {
-    shoppingListEl.innerHTML = ""; // Czyszczenie listy przed odświeżeniem
+    shoppingListEl.innerHTML = "";
     
     if (snapshot.exists()) {
         const itemsArray = Object.entries(snapshot.val());
         
         for (let i = 0; i < itemsArray.length; i++) {
             let currentItem = itemsArray[i];
-            let itemID = currentItem[0];    // WYMAGANY INDEKS [0] - pobiera unikalny ID z bazy Google
-            let itemValue = currentItem[1]; // WYMAGANY INDEKS [1] - pobiera prawdziwy tekst produktu (np. "Chleb")
+            
+            // OTO TE INDEKSY: [0] pobiera kod bazy, a [1] pobiera tekst produktu
+            let itemID = currentItem[0];    
+            let itemValue = currentItem[1]; 
             
             let newEl = document.createElement("li");
             newEl.textContent = itemValue;
@@ -45,7 +47,6 @@ onValue(listInDB, function(snapshot) {
             deleteBtn.textContent = "X";
             deleteBtn.className = "delete-btn";
             
-            // Usuwanie przedmiotu z chmury po kliknięciu X
             deleteBtn.addEventListener("click", function() {
                 const exactLocationOfItemInDB = ref(database, `shoppingList/${itemID}`);
                 remove(exactLocationOfItemInDB);
@@ -58,15 +59,6 @@ onValue(listInDB, function(snapshot) {
         shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
     }
 });
-
-// Rejestracja Service Workera dla PWA
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then(reg => console.log('SW załadowany!'))
-      .catch(err => console.log('Błąd SW:', err));
-  });
-}
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
