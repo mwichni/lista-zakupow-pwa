@@ -28,15 +28,15 @@ addBtn.addEventListener("click", () => {
 });
 
 onValue(listInDB, function(snapshot) {
-    shoppingListEl.innerHTML = ""; // Czyszczenie widoku przed odświeżeniem
+    shoppingListEl.innerHTML = ""; // Czyszczenie listy przed odświeżeniem
     
     if (snapshot.exists()) {
         const itemsArray = Object.entries(snapshot.val());
         
         for (let i = 0; i < itemsArray.length; i++) {
             let currentItem = itemsArray[i];
-            let itemID = currentItem[0];    // Wyciąga unikalny klucz z bazy (indeks 0)
-            let itemValue = currentItem[1]; // Wyciąga prawdziwą nazwę produktu (indeks 1)
+            let itemID = currentItem[0];    // WYMAGANY INDEKS [0] - pobiera unikalny ID z bazy Google
+            let itemValue = currentItem[1]; // WYMAGANY INDEKS [1] - pobiera prawdziwy tekst produktu (np. "Chleb")
             
             let newEl = document.createElement("li");
             newEl.textContent = itemValue;
@@ -59,7 +59,14 @@ onValue(listInDB, function(snapshot) {
     }
 });
 
-
+// Rejestracja Service Workera dla PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('SW załadowany!'))
+      .catch(err => console.log('Błąd SW:', err));
+  });
+}
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
