@@ -6,24 +6,46 @@
     <title>Multi-Lista Zakupów PWA</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4CAF50">
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
-        h1 { color: #333; text-align: center; margin-bottom: 5px; }
-        .subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 20px; }
+        <style>
+        /* 1. DOMYŚLNE STYLE DLA TRYBU JASNEGO */
+        :root {
+            --bg-color: #f9f9f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --subtitle-color: #666666;
+            --input-border: #cccccc;
+        }
+
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; background: var(--bg-color); color: var(--text-color); transition: all 0.3s ease; }
+        h1 { text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: var(--subtitle-color); font-size: 14px; margin-bottom: 20px; }
         .screen { display: none; }
         .active { display: block; }
         .flex-form { display: flex; gap: 10px; margin-bottom: 20px; }
-        input { flex: 1; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
+        input { flex: 1; padding: 12px; font-size: 16px; border: 1px solid var(--input-border); border-radius: 6px; background: var(--card-bg); color: var(--text-color); }
         button { padding: 12px 18px; font-size: 16px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
         button.secondary { background: #666; margin-bottom: 15px; padding: 8px 12px; font-size: 14px; }
         ul { list-style: none; padding: 0; }
-        li { background: white; padding: 14px; margin-bottom: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: pointer; }
+        li { background: var(--card-bg); padding: 14px; margin-bottom: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: pointer; }
         .list-info { display: flex; flex-direction: column; gap: 2px; }
-        .list-date { font-size: 11px; color: #999; }
+        .list-date { font-size: 11px; color: var(--subtitle-color); }
         .item-text { font-size: 16px; transition: all 0.2s; }
-        .completed { text-decoration: line-through !important; color: #aaa; opacity: 0.6; }
+        .completed { text-decoration: line-through !important; color: #888888; opacity: 0.5; }
         .delete-btn { background: #f44336; padding: 6px 12px; font-size: 14px; color: white; border: none; border-radius: 4px; cursor: pointer; }
+
+        /* 2. AUTOMATYCZNY TRYB CIEMNY (WŁĄCZA SIĘ SAM Z SYSTEMU TELEFONU) */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #121212;
+                --card-bg: #1e1e1e;
+                --text-color: #e0e0e0;
+                --subtitle-color: #a0a0a0;
+                --input-border: #333333;
+            }
+            li { box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        }
     </style>
+
     <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
     <script>eruda.init();</script>
 </head>
