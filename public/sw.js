@@ -1,8 +1,8 @@
-const CACHE_NAME = 'shopping-list-v1.2';
+const CACHE_NAME = 'shopping-list-v1.3';
 const ASSETS = [
   '/',
   '/index.html',
-  '/app.js',
+  //'/app.js',
   '/manifest.json'
 ];
 
