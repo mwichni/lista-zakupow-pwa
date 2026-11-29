@@ -3,18 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lista Zakupów PWA</title>
+    <title>Multi-Lista Zakupów PWA</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4CAF50">
     <style>
         body { font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
-        h1 { color: #333; text-align: center; }
-        #input-form { display: flex; gap: 10px; margin-bottom: 20px; }
-        #item-input { flex: 1; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; }
-        button { padding: 10px 15px; font-size: 16px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        h1 { color: #333; text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 20px; }
+        .screen { display: none; }
+        .active { display: block; }
+        .flex-form { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
+        button { padding: 12px 18px; font-size: 16px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button.secondary { background: #666; margin-bottom: 15px; padding: 8px 12px; font-size: 14px; }
         ul { list-style: none; padding: 0; }
-        li { background: white; padding: 12px; margin-bottom: 8px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .delete-btn { background: #f44336; padding: 5px 10px; font-size: 14px; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        li { background: white; padding: 14px; margin-bottom: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: pointer; }
+        .list-info { display: flex; flex-direction: column; gap: 2px; }
+        .list-date { font-size: 11px; color: #999; }
+        .item-text { font-size: 16px; transition: all 0.2s; }
+        .completed { text-decoration: line-through; color: #aaa; }
+        .delete-btn { background: #f44336; padding: 6px 12px; font-size: 14px; color: white; border: none; border-radius: 4px; cursor: pointer; }
     </style>
     <!-- Konsola deweloperska na ekranie telefonu -->
     <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
@@ -22,15 +30,30 @@
 </head>
 <body>
 
-    <h1>🛒 Lista Zakupów</h1>
-    <div id="input-form">
-        <input type="text" id="item-input" placeholder="Dodaj produkt..." autocomplete="off">
-        <button id="add-btn">Dodaj</button>
+    <!-- WBUDOWANY FORMULARZ WYGLĄDU STRONY STARTOWEJ -->
+    <div id="screen-dashboard" class="screen active">
+        <h1>📋 Moje Listy</h1>
+        <p class="subtitle">Wybierz listę lub stwórz nową</p>
+        <div class="flex-form">
+            <input type="text" id="new-list-name" placeholder="Nazwa nowej listy..." autocomplete="off">
+            <button id="create-list-btn">Stwórz</button>
+        </div>
+        <ul id="dashboard-lists-el"></ul>
     </div>
-    <ul id="shopping-list"></ul>
 
+    <!-- WBUDOWANY FORMULARZ PODGLĄDU PRODUKTÓW WLIŚCIE -->
+    <div id="screen-list-view" class="screen">
+        <button id="back-btn" class="secondary">⬅ Powrót do menu</button>
+        <h1 id="current-list-title">🛒 Lista</h1>
+        <p id="current-list-date" class="subtitle"></p>
+        
+        <div class="flex-form">
+            <input type="text" id="item-input" placeholder="Dodaj produkt..." autocomplete="off">
+            <button id="add-btn">Dodaj</button>
+        </div>
+        <ul id="shopping-list"></ul>
+    </div>
     <script type="module">
-        // Import dokładnie tych samych funkcji, które przesłałeś w pliku logowania Google
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
@@ -44,57 +67,134 @@
             appId: "1:979509470005:web:36567e191a2c8450e1627c"
         };
 
-        // Oficjalna i bezpieczna inicjalizacja bazy danych Google
         const app = initializeApp(firebaseConfig);
         const database = getDatabase(app);
-        const listInDB = ref(database, "shoppingList");
+        const listsRef = ref(database, "allLists");
 
+        const screenDashboard = document.getElementById("screen-dashboard");
+        const newListNameInput = document.getElementById("new-list-name");
+        const createListBtn = document.getElementById("create-list-btn");
+        const dashboardListsEl = document.getElementById("dashboard-lists-el");
+
+        const screenListView = document.getElementById("screen-list-view");
+        const backBtn = document.getElementById("back-btn");
+        const currentListTitle = document.getElementById("current-list-title");
+        const currentListDate = document.getElementById("current-list-date");
         const itemInput = document.getElementById("item-input");
         const addBtn = document.getElementById("add-btn");
         const shoppingListEl = document.getElementById("shopping-list");
 
-        // Obsługa dodawania produktu
+        let currentListID = "";
+        let unsubscribeItems = null;
+
+        function switchScreen(toDashboard) {
+            if (toDashboard) {
+                screenDashboard.classList.add("active");
+                screenListView.classList.remove("active");
+                if (unsubscribeItems) {
+                    unsubscribeItems();
+                    unsubscribeItems = null;
+                }
+            } else {
+                screenDashboard.classList.remove("active");
+                screenListView.classList.add("active");
+            }
+        }
+
+        createListBtn.addEventListener("click", () => {
+            const name = newListNameInput.value.trim();
+            if (name) {
+                const now = new Date();
+                const dateString = now.toLocaleDateString("pl-PL") + " " + now.toLocaleTimeString("pl-PL", {hour: '2-digit', minute:'2-digit'});
+                push(listsRef, { title: name, createdAt: dateString });
+                newListNameInput.value = "";
+            }
+        });
+
+        onValue(listsRef, (snapshot) => {
+            dashboardListsEl.innerHTML = "";
+            if (snapshot.exists()) {
+                const listsData = snapshot.val();
+                Object.keys(listsData).forEach((listID) => {
+                    const list = listsData[listID];
+                    let li = document.createElement("li");
+                    li.innerHTML = `<div class="list-info"><strong>${list.title}</strong><span class="list-date">Utworzono: ${list.createdAt}</span></div>`;
+                    
+                    li.addEventListener("click", () => {
+                        openList(listID, list.title, list.createdAt);
+                    });
+
+                    let delBtn = document.createElement("button");
+                    delBtn.textContent = "Usuń";
+                    delBtn.className = "delete-btn";
+                    delBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        if(confirm("Czy na pewno chcesz usunąć całą listę?")) {
+                            remove(ref(database, "allLists/" + listID));
+                        }
+                    });
+
+                    li.append(delBtn);
+                    dashboardListsEl.append(li);
+                });
+            } else {
+                dashboardListsEl.innerHTML = "<li>Brak utworzonych list. Stwórz pierwszą!</li>";
+            }
+        });
+
+        function openList(listID, title, date) {
+            currentListID = listID;
+            currentListTitle.textContent = "📋 " + title;
+            currentListDate.textContent = "Utworzono: " + date;
+            switchScreen(false);
+
+            const currentItemsRef = ref(database, "allLists/" + listID + "/items");
+            
+            unsubscribeItems = onValue(currentItemsRef, (snapshot) => {
+                shoppingListEl.innerHTML = "";
+                if (snapshot.exists()) {
+                    const itemsData = snapshot.val();
+                    Object.keys(itemsData).forEach((itemID) => {
+                        const item = itemsData[itemID];
+                        let li = document.createElement("li");
+                        let span = document.createElement("span");
+                        span.textContent = item.name;
+                        span.className = "item-text";
+                        if (item.completed) span.classList.add("completed");
+                        
+                        li.addEventListener("click", () => {
+                            update(ref(database, "allLists/" + currentListID + "/items/" + itemID), {
+                                completed: !item.completed
+                            });
+                        });
+
+                        let delBtn = document.createElement("button");
+                        delBtn.textContent = "X";
+                        delBtn.className = "delete-btn";
+                        delBtn.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            remove(ref(database, "allLists/" + currentListID + "/items/" + itemID));
+                        });
+
+                        li.append(span, delBtn);
+                        shoppingListEl.append(li);
+                    });
+                } else {
+                    shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
+                }
+            });
+        }
+
         addBtn.addEventListener("click", () => {
-            const inputValue = itemInput.value.trim();
-            if (inputValue) {
-                push(listInDB, inputValue);
+            const value = itemInput.value.trim();
+            if (value && currentListID) {
+                push(ref(database, "allLists/" + currentListID + "/items"), { name: value, completed: false });
                 itemInput.value = "";
             }
         });
 
-        // Pobieranie i poprawne renderowanie danych z nawiasami kwadratowymi (indeksami)
-        onValue(listInDB, function(snapshot) {
-            shoppingListEl.innerHTML = "";
-            
-            if (snapshot.exists()) {
-                const itemsArray = Object.entries(snapshot.val());
-                
-                for (let i = 0; i < itemsArray.length; i++) {
-                    let currentItem = itemsArray[i];
-                    let itemID = currentItem[0];    // Wyciąga unikalny klucz
-                    let itemValue = currentItem[1]; // Wyciąga prawdziwy tekst produktu
-                    
-                    let newEl = document.createElement("li");
-                    newEl.textContent = itemValue;
-                    
-                    let deleteBtn = document.createElement("button");
-                    deleteBtn.textContent = "X";
-                    deleteBtn.className = "delete-btn";
-                    
-                    deleteBtn.addEventListener("click", function() {
-                        const exactLocationOfItemInDB = ref(database, `shoppingList/${itemID}`);
-                        remove(exactLocationOfItemInDB);
-                    });
-                    
-                    newEl.append(deleteBtn);
-                    shoppingListEl.append(newEl);
-                }
-            } else {
-                shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
-            }
-        });
+        backBtn.addEventListener("click", () => switchScreen(true));
 
-        // Aktywacja Service Workera dla trybu PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js');
