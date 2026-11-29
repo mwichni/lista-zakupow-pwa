@@ -32,14 +32,14 @@
     <ul id="shopping-list"></ul>
 
     <!-- Stabilne i niezawodne biblioteki globalne z serwera unpkg -->
-    <script src="https://unpkg.com"></script>
-    <script src="https://unpkg.com"></script>
+    <script src="https://unpkg.com/firebase@10.8.0/firebase-app-compat.js"></script>
+    <script src="https://unpkg.com/firebase@10.8.0/firebase-database-compat.js"></script>
 
     <script>
         // Konfiguracja Twojego projektu Firebase
         const firebaseConfig = {
             apiKey: "AIzaSyBF-KhYdeSYR7sWHlECq4hGc9-fZvk11so",
-            authDomain: "://firebaseapp.com",
+            authDomain: "lista-zakupow-pwa.firebaseapp.com",
             databaseURL: "https://lista-zakupow-pwa-default-rtdb.europe-west1.firebasedatabase.app",
             projectId: "lista-zakupow-pwa",
             storageBucket: "lista-zakupow-pwa.firebasestorage.app",
@@ -49,7 +49,7 @@
 
         // Inicjalizacja z wymuszeniem adresu serwera w Belgii
         firebase.initializeApp(firebaseConfig);
-        const database = firebase.database("https://firebasedatabase.app");
+        const database = firebase.database("https://lista-zakupow-pwa-default-rtdb.europe-west1.firebasedatabase.app");
         const listInDB = database.ref("shoppingList");
 
         const itemInput = document.getElementById("item-input");
