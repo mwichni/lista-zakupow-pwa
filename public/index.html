@@ -6,10 +6,6 @@
     <title>Lista Zakupów PWA</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#4CAF50">
-    <!-- Mini-konsola deweloperska na ekranie telefonu -->
-    <script src="https://jsdelivr.net"></script>
-    <script>eruda.init();</script>
-
     <style>
         body { font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
         h1 { color: #333; text-align: center; }
@@ -20,25 +16,88 @@
         li { background: white; padding: 12px; margin-bottom: 8px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .delete-btn { background: #f44336; padding: 5px 10px; font-size: 14px; color: white; border: none; border-radius: 4px; cursor: pointer; }
     </style>
+    <!-- Konsola diagnostyczna ładowana na samym początku -->
+    <script src="https://jsdelivr.net"></script>
+    <script>eruda.init();</script>
 </head>
 <body>
 
     <h1>🛒 Lista Zakupów</h1>
-    
     <div id="input-form">
         <input type="text" id="item-input" placeholder="Dodaj produkt..." autocomplete="off">
         <button id="add-btn">Dodaj</button>
     </div>
-
     <ul id="shopping-list"></ul>
 
-    <!-- BEZPIECZNA KOLEJNOŚĆ ŁADOWANIA NA SAMYM DOLE STRONY -->
-    <!-- 1. Najpierw ładujemy rdzeń Firebase -->
+    <!-- Kompletne i bezpieczne biblioteki Firebase -->
     <script src="https://unpkg.com"></script>
-    <!-- 2. Potem moduł bazy danych -->
     <script src="https://unpkg.com"></script>
-    <!-- 3. Na samym końcu naszą aplikację -->
-    <script src="app.js"></script>
 
+    <script>
+        // Konfiguracja Twojego autentycznego projektu Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBF-KhYdeSYR7sWHlECq4hGc9-fZvk11so",
+            authDomain: "://firebaseapp.com",
+            databaseURL: "https://firebasedatabase.app",
+            projectId: "lista-zakupow-pwa",
+            storageBucket: "lista-zakupow-pwa.firebasestorage.app",
+            messagingSenderId: "979509470005",
+            appId: "1:979509470005:web:36567e191a2c8450e1627c"
+        };
+
+        // Inicjalizacja silnika bazy danych
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database("https://firebasedatabase.app");
+        const listInDB = database.ref("shoppingList");
+
+        const itemInput = document.getElementById("item-input");
+        const addBtn = document.getElementById("add-btn");
+        const shoppingListEl = document.getElementById("shopping-list");
+
+        // Obsługa kliknięcia przycisku
+        addBtn.addEventListener("click", () => {
+            const inputValue = itemInput.value.trim();
+            if (inputValue) {
+                listInDB.push(inputValue);
+                itemInput.value = "";
+            }
+        });
+
+        // Pobieranie i wyświetlanie produktów na żywo
+        listInDB.on("value", function(snapshot) {
+            shoppingListEl.innerHTML = "";
+            if (snapshot.exists()) {
+                const snapshotValue = snapshot.val();
+                Object.keys(snapshotValue).forEach((itemID) => {
+                    let itemValue = snapshotValue[itemID];
+                    
+                    let newEl = document.createElement("li");
+                    newEl.textContent = itemValue;
+                    
+                    let deleteBtn = document.createElement("button");
+                    deleteBtn.textContent = "X";
+                    deleteBtn.className = "delete-btn";
+                    
+                    deleteBtn.addEventListener("click", function() {
+                        database.ref("shoppingList/" + itemID).remove();
+                    });
+                    
+                    newEl.append(deleteBtn);
+                    shoppingListEl.append(newEl);
+                });
+            } else {
+                shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
+            }
+        });
+
+        // Rejestracja Service Workera dla trybu PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('PWA Gotowe!'))
+                    .catch(err => console.log('Błąd PWA:', err));
+            });
+        }
+    </script>
 </body>
 </html>
