@@ -1,21 +1,10 @@
 {
   "hosting": {
-    "public": "public",
+    "public": ".",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
-    ],
-    "headers": [
-      {
-        "source": "**",
-        "headers": [
-          {
-            "key": "Content-Security-Policy",
-            "value": "default-src 'self' https://*.googleapis.com https://*.firebaseio.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.flaticon.com;"
-          }
-        ]
-      }
     ]
   }
 }
