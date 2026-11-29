@@ -14,11 +14,6 @@ jobs:
         with:
           node-version: "22.23.1"
 
-      - name: Download Firebase Libraries
-        run: |
-          curl -o public/firebase-app.js https://gstatic.com
-          curl -o public/firebase-database.js https://gstatic.com
-
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
