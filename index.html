@@ -118,34 +118,42 @@
 
         onValue(listsRef, (snapshot) => {
             dashboardListsEl.innerHTML = "";
-            if (snapshot.exists()) {
-                const listsData = snapshot.val();
-                Object.keys(listsData).forEach((listID) => {
-                    const list = listsData[listID];
-                    let li = document.createElement("li");
-                    li.innerHTML = `<div class="list-info"><strong>${list.title}</strong><span class="list-date">Utworzono: ${list.createdAt}</span></div>`;
-                    
-                    li.addEventListener("click", () => {
-                        openList(listID, list.title, list.createdAt);
-                    });
-
-                    let delBtn = document.createElement("button");
-                    delBtn.textContent = "Usuń";
-                    delBtn.className = "delete-btn";
-                    delBtn.addEventListener("click", (e) => {
-                        e.stopPropagation();
-                        if(confirm("Czy na pewno chcesz usunąć całą listę?")) {
-                            remove(ref(database, "allLists/" + listID));
-                        }
-                    });
-
-                    li.append(delBtn);
-                    dashboardListsEl.append(li);
-                });
-            } else {
-                dashboardListsEl.innerHTML = "<li>Brak utworzonych list. Stwórz pierwszą!</li>";
-            }
+            // ZNAJDŹ TĘ PĘTLĘ I ZASTĄP JEJ ZAWARTOŚĆ DOKŁADNIE TYM KODEM:
+            Object.keys(itemsData).forEach((itemID) => {
+                const item = itemsData[itemID];
+                let li = document.createElement("li");
+    
+                // Tworzymy wyraźny kontener na tekst produktu
+                let textSpan = document.createElement("span");
+                textSpan.textContent = item.name;
+                textSpan.className = "item-text";
+                if (item.completed) {
+                textSpan.classList.add("completed");
+                }
+    
+                // Kliknięcie w TEKST zmienia stan odhaczenia (Cofnij / Zrealizuj)
+                textSpan.addEventListener("click", (e) => {
+                e.stopPropagation();
+                update(ref(database, "allLists/" + currentListID + "/items/" + itemID), {
+            completed: !item.completed
         });
+    });
+
+        // Tworzymy przycisk usuwania
+        let delBtn = document.createElement("button");
+        delBtn.textContent = "X";
+        delBtn.className = "delete-btn";
+        delBtn.addEventListener("click", (e) => {
+            e.stopPropagation(); // Blokuje aktywację przekreślenia przy usuwaniu
+            remove(ref(database, "allLists/" + currentListID + "/items/" + itemID));
+        });
+
+        // Składamy ramkę w odpowiedniej kolejności
+        li.appendChild(textSpan);
+        li.appendChild(delBtn);
+        shoppingListEl.appendChild(li);
+});
+
 
         function openList(listID, title, date) {
             currentListID = listID;
