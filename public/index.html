@@ -1,17 +1,11 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista Zakupów PWA</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#4CAF50">
-    
-    <!-- Sprawdzone i w 100% stabilne biblioteki globalne -->
-    <script src="https://unpkg.com"></script>
-    <script src="https://unpkg.com"></script>
-
     <style>
         body { font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
         h1 { color: #333; text-align: center; }
@@ -24,14 +18,23 @@
     </style>
 </head>
 <body>
+
     <h1>🛒 Lista Zakupów</h1>
+    
     <div id="input-form">
         <input type="text" id="item-input" placeholder="Dodaj produkt..." autocomplete="off">
         <button id="add-btn">Dodaj</button>
     </div>
+
     <ul id="shopping-list"></ul>
 
-    <!-- Zwykłe ładowanie pliku app.js (bez słowa 'module') -->
+    <!-- BEZPIECZNA KOLEJNOŚĆ ŁADOWANIA NA SAMYM DOLE STRONY -->
+    <!-- 1. Najpierw ładujemy rdzeń Firebase -->
+    <script src="https://unpkg.com"></script>
+    <!-- 2. Potem moduł bazy danych -->
+    <script src="https://unpkg.com"></script>
+    <!-- 3. Na samym końcu naszą aplikację -->
     <script src="app.js"></script>
+
 </body>
-</html> 
+</html>
