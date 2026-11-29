@@ -10,7 +10,7 @@ const firebaseConfig = {
 
 // Inicjalizacja przy użyciu klasycznej metody globalnej
 firebase.initializeApp(firebaseConfig);
-const database = firebase.database("https://firebasedatabase.app");
+const database = firebase.database("https://lista-zakupow-pwa-default-rtdb.europe-west1.firebasedatabase.app");
 const listInDB = database.ref("shoppingList");
 
 const itemInput = document.getElementById("item-input");
