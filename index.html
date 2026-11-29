@@ -17,7 +17,7 @@
         .delete-btn { background: #f44336; padding: 5px 10px; font-size: 14px; color: white; border: none; border-radius: 4px; cursor: pointer; }
     </style>
     <!-- Konsola deweloperska na ekranie telefonu -->
-    <script src="https://jsdelivr.net"></script>
+    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
     <script>eruda.init();</script>
 </head>
 <body>
@@ -32,7 +32,7 @@
     <script type="module">
         // Import dokładnie tych samych funkcji, które przesłałeś w pliku logowania Google
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getDatabase, ref, push, onValue, remove } from "https://gstatic.com";
+        import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBF-KhYdeSYR7sWHlECq4hGc9-fZvk11so",
@@ -97,7 +97,7 @@
         // Aktywacja Service Workera dla trybu PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js');
+                navigator.serviceWorker.register('sw.js');
             });
         }
     </script>
