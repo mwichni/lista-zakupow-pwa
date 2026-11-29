@@ -16,7 +16,7 @@
         li { background: white; padding: 12px; margin-bottom: 8px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .delete-btn { background: #f44336; padding: 5px 10px; font-size: 14px; color: white; border: none; border-radius: 4px; cursor: pointer; }
     </style>
-    <!-- Konsola diagnostyczna ładowana na samym początku -->
+    <!-- Konsola diagnostyczna na ekranie telefonu -->
     <script src="https://jsdelivr.net"></script>
     <script>eruda.init();</script>
 </head>
@@ -29,12 +29,11 @@
     </div>
     <ul id="shopping-list"></ul>
 
-    <!-- Kompletne i bezpieczne biblioteki Firebase -->
-    <script src="https://unpkg.com"></script>
-    <script src="https://unpkg.com"></script>
+    <!-- NOWOCZESNY I NIEZAWODNY MODUŁ SCRIPT ZGODNY Z STANDARDEM GOOGLE -->
+    <script type="module">
+        import { initializeApp } from "https://gstatic.com";
+        import { getDatabase, ref, push, onValue, remove } from "https://gstatic.com";
 
-    <script>
-        // Konfiguracja Twojego autentycznego projektu Firebase
         const firebaseConfig = {
             apiKey: "AIzaSyBF-KhYdeSYR7sWHlECq4hGc9-fZvk11so",
             authDomain: "://firebaseapp.com",
@@ -45,31 +44,35 @@
             appId: "1:979509470005:web:36567e191a2c8450e1627c"
         };
 
-        // Inicjalizacja silnika bazy danych
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database("https://firebasedatabase.app");
-        const listInDB = database.ref("shoppingList");
+        // Bezpieczna inicjalizacja bazy danych za pomocą oficjalnych funkcji Google
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const listInDB = ref(database, "shoppingList");
 
         const itemInput = document.getElementById("item-input");
         const addBtn = document.getElementById("add-btn");
         const shoppingListEl = document.getElementById("shopping-list");
 
-        // Obsługa kliknięcia przycisku
+        // Obsługa dodawania produktu
         addBtn.addEventListener("click", () => {
             const inputValue = itemInput.value.trim();
             if (inputValue) {
-                listInDB.push(inputValue);
+                push(listInDB, inputValue);
                 itemInput.value = "";
             }
         });
 
-        // Pobieranie i wyświetlanie produktów na żywo
-        listInDB.on("value", function(snapshot) {
+        // Odbieranie i bezbłędne renderowanie danych z chmury z nawiasami kwadratowymi
+        onValue(listInDB, function(snapshot) {
             shoppingListEl.innerHTML = "";
+            
             if (snapshot.exists()) {
-                const snapshotValue = snapshot.val();
-                Object.keys(snapshotValue).forEach((itemID) => {
-                    let itemValue = snapshotValue[itemID];
+                const itemsArray = Object.entries(snapshot.val());
+                
+                for (let i = 0; i < itemsArray.length; i++) {
+                    let currentItem = itemsArray[i];
+                    let itemID = currentItem[0];    // Pobiera unikalny ID z bazy Google
+                    let itemValue = currentItem[1]; // Pobiera prawdziwy tekst produktu
                     
                     let newEl = document.createElement("li");
                     newEl.textContent = itemValue;
@@ -79,22 +82,23 @@
                     deleteBtn.className = "delete-btn";
                     
                     deleteBtn.addEventListener("click", function() {
-                        database.ref("shoppingList/" + itemID).remove();
+                        const exactLocationOfItemInDB = ref(database, `shoppingList/${itemID}`);
+                        remove(exactLocationOfItemInDB);
                     });
                     
                     newEl.append(deleteBtn);
                     shoppingListEl.append(newEl);
-                });
+                }
             } else {
                 shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
             }
         });
 
-        // Rejestracja Service Workera dla trybu PWA
+        // Aktywacja Service Workera dla trybu PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js')
-                    .then(reg => console.log('PWA Gotowe!'))
+                    .then(reg => console.log('PWA Aktywne!'))
                     .catch(err => console.log('Błąd PWA:', err));
             });
         }
