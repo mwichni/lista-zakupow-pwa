@@ -138,7 +138,7 @@
             }
         });
 
-        function openList(listID, title, date) {
+                function openList(listID, title, date) {
             currentListID = listID;
             currentListTitle.textContent = "📋 " + title;
             currentListDate.textContent = "Utworzono: " + date;
@@ -149,22 +149,33 @@
             unsubscribeItems = onValue(currentItemsRef, (snapshot) => {
                 shoppingListEl.innerHTML = "";
                 if (snapshot.exists()) {
-                    const itemsData = snapshot.val();
-                    Object.keys(itemsData).forEach((itemID) => {
-                        const item = itemsData[itemID];
+                    const itemsArray = Object.entries(snapshot.val());
+                    
+                    // AUTOMATYCZNE SORTOWANIE: Odhaczone (completed: true) spadają na dół
+                    itemsArray.sort((a, b) => {
+                        const aCompleted = a[1].completed ? 1 : 0;
+                        const bCompleted = b[1].completed ? 1 : 0;
+                        return aCompleted - bCompleted;
+                    });
+                    
+                    for (let i = 0; i < itemsArray.length; i++) {
+                        let currentItem = itemsArray[i];
+                        let itemID = currentItem[0];    
+                        let itemValue = currentItem[1]; 
+                        
                         let li = document.createElement("li");
                         
                         let textSpan = document.createElement("span");
-                        textSpan.textContent = item.name;
+                        textSpan.textContent = itemValue.name;
                         textSpan.className = "item-text";
-                        if (item.completed) {
+                        if (itemValue.completed) {
                             textSpan.classList.add("completed");
                         }
                         
                         textSpan.addEventListener("click", (e) => {
                             e.stopPropagation();
                             update(ref(database, "allLists/" + currentListID + "/items/" + itemID), {
-                                completed: !item.completed
+                                completed: !itemValue.completed
                             });
                         });
 
@@ -179,7 +190,7 @@
                         li.appendChild(textSpan);
                         li.appendChild(delBtn);
                         shoppingListEl.appendChild(li);
-                    });
+                    }
                 } else {
                     shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
                 }
