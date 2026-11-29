@@ -16,8 +16,8 @@
         li { background: white; padding: 12px; margin-bottom: 8px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .delete-btn { background: #f44336; padding: 5px 10px; font-size: 14px; color: white; border: none; border-radius: 4px; cursor: pointer; }
     </style>
-     <!-- Mini-konsola diagnostyczna na ekranie telefonu -->
-    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+    <!-- Konsola deweloperska na ekranie telefonu -->
+    <script src="https://jsdelivr.net"></script>
     <script>eruda.init();</script>
 </head>
 <body>
@@ -29,66 +29,72 @@
     </div>
     <ul id="shopping-list"></ul>
 
-    <script>
+    <script type="module">
+        // Import dokładnie tych samych funkcji, które przesłałeś w pliku logowania Google
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue, remove } from "https://gstatic.com";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBF-KhYdeSYR7sWHlECq4hGc9-fZvk11so",
+            authDomain: "lista-zakupow-pwa.firebaseapp.com",
+            databaseURL: "https://lista-zakupow-pwa-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "lista-zakupow-pwa",
+            storageBucket: "lista-zakupow-pwa.firebasestorage.app",
+            messagingSenderId: "979509470005",
+            appId: "1:979509470005:web:36567e191a2c8450e1627c"
+        };
+
+        // Oficjalna i bezpieczna inicjalizacja bazy danych Google
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const listInDB = ref(database, "shoppingList");
+
         const itemInput = document.getElementById("item-input");
         const addBtn = document.getElementById("add-btn");
         const shoppingListEl = document.getElementById("shopping-list");
 
-        // Bezpośredni, czysty link do zapisu w Twojej bazie danych w Belgii
-        const dbUrl = "https://lista-zakupow-pwa-default-rtdb.europe-west1.firebasedatabase.app";
-
-        // Funkcja pobierania produktów z bazy danych
-        function fetchItems() {
-            fetch(dbUrl)
-                .then(response => response.json())
-                .then(data => {
-                    shoppingListEl.innerHTML = "";
-                    if (data) {
-                        Object.keys(data).forEach(itemID => {
-                            let itemValue = data[itemID];
-                            let newEl = document.createElement("li");
-                            newEl.textContent = itemValue;
-                            
-                            let deleteBtn = document.createElement("button");
-                            deleteBtn.textContent = "X";
-                            deleteBtn.className = "delete-btn";
-                            
-                            deleteBtn.addEventListener("click", () => {
-                                fetch(`https://firebasedatabase.app{itemID}.json`, {
-                                    method: "DELETE"
-                                }).then(() => fetchItems());
-                            });
-                            
-                            newEl.append(deleteBtn);
-                            shoppingListEl.append(newEl);
-                        });
-                    } else {
-                        shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
-                    }
-                });
-        }
-
-        // Obsługa kliknięcia przycisku Dodaj
+        // Obsługa dodawania produktu
         addBtn.addEventListener("click", () => {
             const inputValue = itemInput.value.trim();
             if (inputValue) {
-                fetch(dbUrl, {
-                    method: "POST",
-                    body: JSON.stringify(inputValue)
-                }).then(() => {
-                    itemInput.value = "";
-                    fetchItems();
-                });
+                push(listInDB, inputValue);
+                itemInput.value = "";
             }
         });
 
-        // Pobierz produkty na starcie aplikacji
-        fetchItems();
+        // Pobieranie i poprawne renderowanie danych z nawiasami kwadratowymi (indeksami)
+        onValue(listInDB, function(snapshot) {
+            shoppingListEl.innerHTML = "";
+            
+            if (snapshot.exists()) {
+                const itemsArray = Object.entries(snapshot.val());
+                
+                for (let i = 0; i < itemsArray.length; i++) {
+                    let currentItem = itemsArray[i];
+                    let itemID = currentItem[0];    // Wyciąga unikalny klucz
+                    let itemValue = currentItem[1]; // Wyciąga prawdziwy tekst produktu
+                    
+                    let newEl = document.createElement("li");
+                    newEl.textContent = itemValue;
+                    
+                    let deleteBtn = document.createElement("button");
+                    deleteBtn.textContent = "X";
+                    deleteBtn.className = "delete-btn";
+                    
+                    deleteBtn.addEventListener("click", function() {
+                        const exactLocationOfItemInDB = ref(database, `shoppingList/${itemID}`);
+                        remove(exactLocationOfItemInDB);
+                    });
+                    
+                    newEl.append(deleteBtn);
+                    shoppingListEl.append(newEl);
+                }
+            } else {
+                shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
+            }
+        });
 
-        // Proste odświeżanie danych automatycznie co 3 sekundy
-        setInterval(fetchItems, 3000);
-
-        // Rejestracja Service Workera dla trybu PWA
+        // Aktywacja Service Workera dla trybu PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js');
