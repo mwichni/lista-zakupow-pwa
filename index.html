@@ -32,8 +32,8 @@
     <ul id="shopping-list"></ul>
 
     <!-- Stabilne i niezawodne biblioteki globalne z serwera unpkg -->
-    <script src="https://unpkg.com/firebase@10.8.0/firebase-app-compat.js"></script>
-    <script src="https://unpkg.com/firebase@10.8.0/firebase-database-compat.js"></script>
+    <script src="https://unpkg.com/firebase@10.8.0/firebase-app-compat.js" crossorigin=""></script>
+    <script src="https://unpkg.com/firebase@10.8.0/firebase-database-compat.js" crossorigin=""></script>
 
     <script>
         // Konfiguracja Twojego projektu Firebase
@@ -97,7 +97,7 @@
         // Rejestracja Service Workera dla PWA
         if ('serviceWorker' in navigator) {
           window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js')
+            navigator.serviceWorker.register('sw.js')
               .then(reg => console.log('SW załadowany!'))
               .catch(err => console.log('Błąd SW:', err));
           });
