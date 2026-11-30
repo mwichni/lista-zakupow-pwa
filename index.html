@@ -227,10 +227,10 @@ function openList(listID, title, date) {
             }
         });
 
-        // Aktualizacja nagłówka z licznikiem
+        // Aktualizacja licznika na górze ekranu
         currentListDate.textContent = `Utworzono: ${date} | Do kupienia: ${doKupieniaLicznik}`;
 
-        // Grupowanie aktywnych według kategorii
+        // Grupowanie aktywnych produktów według kategorii
         const categories = {};
         activeItems.forEach(item => {
             const cat = item.category || "Inne";
@@ -238,31 +238,35 @@ function openList(listID, title, date) {
             categories[cat].push(item);
         });
 
-        // Wewnętrzna funkcja generująca wiersz produktu (li) - bezpieczna i odporna na błędy
+        // KLASYCZNA, SUPER BEZPIECZNA METODA TWORZENIA ELEMENTU (Taka jak Twoja wczorajsza)
         const renderujWiersz = (item) => {
             let li = document.createElement("li");
+            
+            // Tworzymy kontener na tekst i datę
             let infoDiv = document.createElement("div");
-            infoDiv.className = "item-info";
-            infoDiv.style.cssText = "display: flex; flex-direction: column; gap: 2px;";
-
+            infoDiv.style.display = "flex";
+            infoDiv.style.flexDirection = "column";
+            
             let textSpan = document.createElement("span");
             textSpan.textContent = item.name;
             textSpan.className = "item-text" + (item.completed ? " completed" : "");
-
+            
             let dateSpan = document.createElement("span");
-            dateSpan.className = "item-date";
-            dateSpan.style.cssText = "font-size: 11px; color: #888;";
-            dateSpan.textContent = `Dodano: ${item.addedAt || 'brak danych'}`;
-
+            dateSpan.style.fontSize = "11px";
+            dateSpan.style.color = "#888";
+            dateSpan.textContent = "Dodano: " + (item.addedAt ? item.addedAt : "brak danych");
+            
             infoDiv.appendChild(textSpan);
             infoDiv.appendChild(dateSpan);
 
+            // Obsługa kliknięcia (odhaczenie produktu)
             li.addEventListener("click", () => {
                 update(ref(database, "allLists/" + currentListID + "/items/" + item.id), {
                     completed: !item.completed
                 });
             });
 
+            // Przycisk usuwania (X)
             let delBtn = document.createElement("button");
             delBtn.textContent = "X";
             delBtn.className = "delete-btn";
@@ -276,11 +280,11 @@ function openList(listID, title, date) {
             return li;
         };
 
-        // Renderowanie aktywnych produktów pogrupowanych w kategorie
+        // Wyświetlanie kategorii i przypisanych do nich produktów
         Object.keys(categories).forEach(catName => {
             let catHeader = document.createElement("div");
             catHeader.className = "category-header";
-            catHeader.style.cssText = "font-size: 12px; font-weight: bold; color: #4CAF50; margin: 15px 0 5px 2px; text-transform: uppercase; letter-spacing: 0.05em;";
+            catHeader.style.cssText = "font-size: 12px; font-weight: bold; color: #4CAF50; margin: 15px 0 5px 2px; text-transform: uppercase;";
             catHeader.textContent = catName;
             shoppingListEl.appendChild(catHeader);
 
@@ -289,11 +293,10 @@ function openList(listID, title, date) {
             });
         });
 
-        // Renderowanie kupionych produktów na samym dole
+        // Wyświetlanie kupionych produktów na samym dole
         if (completedItems.length > 0) {
             let compHeader = document.createElement("div");
-            compHeader.className = "completed-section-header";
-            compHeader.style.cssText = "font-size: 11px; font-weight: bold; color: #888; margin-top: 25px; margin-bottom: 8px; padding-left: 2px; text-transform: uppercase; letter-spacing: 0.05em;";
+            compHeader.style.cssText = "font-size: 11px; font-weight: bold; color: #888; margin-top: 20px; text-transform: uppercase;";
             compHeader.textContent = "🛒 Kupione produkty";
             shoppingListEl.appendChild(compHeader);
 
