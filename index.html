@@ -413,7 +413,6 @@ if (SpeechRecognition) {
     });
 
     recognition.onresult = (event) => {
-        recognition.onresult = (event) => {
     const tekstMowy = event.results[0][0].transcript; // Pobieramy tekst z mowy
     itemInput.value = tekstMowy;
     
@@ -423,6 +422,7 @@ if (SpeechRecognition) {
     // 2. Dodajemy produkt po ułamku sekundy
     setTimeout(() => addBtn.click(), 500); 
 };
+ 
 
 
     recognition.onend = () => {
