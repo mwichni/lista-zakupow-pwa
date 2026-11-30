@@ -1,16 +1,16 @@
-// Bezpieczne ładowanie modułów Firebase bez długich linków
-const fbUrl = "https://www" + ".gstatic" + ".com/firebasejs/13.4.0/firebase-";
-const { initializeApp } = await import(fbUrl + "app.js");
-const { getDatabase, ref, push, onValue, remove, update } = await import(fbUrl + "database.js");
+import { initializeApp } from "firebase/app";
+import { getDatabase, ref, push, onValue, remove, update } from "firebase/database";
 
-// Bezpieczne składanie adresów Twojego projektu
-const dbu = "https://lista-zakupow-pwa-default-rtdb" + ".europe-west1" + ".firebasedatabase" + ".app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
 const firebaseConfig = {
     apiKey: "AIzaSyBF-KhYdeSYR7sWHlECq4hGc9-fZvk11so",
-    authDomain: "lista-zakupow-pwa" + ".firebaseapp" + ".com",
-    databaseURL: dbu,
+    authDomain: "lista-zakupow-pwa.firebaseapp.com",
+    databaseURL: "https://lista-zakupow-pwa-default-rtdb.europe-west1.firebasedatabase.app",
     projectId: "lista-zakupow-pwa",
-    storageBucket: "lista-zakupow-pwa" + ".firebasestorage" + ".app",
+    storageBucket: "lista-zakupow-pwa.firebasestorage.app",
     messagingSenderId: "979509470005",
     appId: "1:979509470005:web:36567e191a2c8450e1627c"
 };
