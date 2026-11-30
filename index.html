@@ -223,14 +223,14 @@ function openList(listID, title, date) {
                 completedItems.push(item);
             } else {
                 activeItems.push(item);
-                doKupieniaLicznik++; // Zwiększamy licznik dla niekupionych
+                doKupieniaLicznik++;
             }
         });
 
-        // Aktualizacja podglądu licznika w nagłówku listy
+        // Aktualizacja nagłówka z licznikiem
         currentListDate.textContent = `Utworzono: ${date} | Do kupienia: ${doKupieniaLicznik}`;
 
-        // Grupowanie aktywnych produktów według kategorii
+        // Grupowanie aktywnych według kategorii
         const categories = {};
         activeItems.forEach(item => {
             const cat = item.category || "Inne";
@@ -238,28 +238,67 @@ function openList(listID, title, date) {
             categories[cat].push(item);
         });
 
-        // Wyświetlanie kategorii i produktów
+        // Wewnętrzna funkcja generująca wiersz produktu (li) - bezpieczna i odporna na błędy
+        const renderujWiersz = (item) => {
+            let li = document.createElement("li");
+            let infoDiv = document.createElement("div");
+            infoDiv.className = "item-info";
+            infoDiv.style.cssText = "display: flex; flex-direction: column; gap: 2px;";
+
+            let textSpan = document.createElement("span");
+            textSpan.textContent = item.name;
+            textSpan.className = "item-text" + (item.completed ? " completed" : "");
+
+            let dateSpan = document.createElement("span");
+            dateSpan.className = "item-date";
+            dateSpan.style.cssText = "font-size: 11px; color: #888;";
+            dateSpan.textContent = `Dodano: ${item.addedAt || 'brak danych'}`;
+
+            infoDiv.appendChild(textSpan);
+            infoDiv.appendChild(dateSpan);
+
+            li.addEventListener("click", () => {
+                update(ref(database, "allLists/" + currentListID + "/items/" + item.id), {
+                    completed: !item.completed
+                });
+            });
+
+            let delBtn = document.createElement("button");
+            delBtn.textContent = "X";
+            delBtn.className = "delete-btn";
+            delBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                remove(ref(database, "allLists/" + currentListID + "/items/" + item.id));
+            });
+
+            li.appendChild(infoDiv);
+            li.appendChild(delBtn);
+            return li;
+        };
+
+        // Renderowanie aktywnych produktów pogrupowanych w kategorie
         Object.keys(categories).forEach(catName => {
             let catHeader = document.createElement("div");
             catHeader.className = "category-header";
-            catHeader.style.cssText = "font-size:12px; font-weight:bold; color:#4CAF50; margin:15px 0 5px 2px; text-transform:uppercase;";
+            catHeader.style.cssText = "font-size: 12px; font-weight: bold; color: #4CAF50; margin: 15px 0 5px 2px; text-transform: uppercase; letter-spacing: 0.05em;";
             catHeader.textContent = catName;
             shoppingListEl.appendChild(catHeader);
 
             categories[catName].forEach(item => {
-                shoppingListEl.appendChild(createItemElement(item)); // używa Twojej funkcji tworzenia li
+                shoppingListEl.appendChild(renderujWiersz(item));
             });
         });
 
-        // Kupione produkty lądują na samym dole
+        // Renderowanie kupionych produktów na samym dole
         if (completedItems.length > 0) {
             let compHeader = document.createElement("div");
-            compHeader.style.cssText = "font-size:11px; font-weight:bold; color:#888; margin-top:20px; text-transform:uppercase;";
+            compHeader.className = "completed-section-header";
+            compHeader.style.cssText = "font-size: 11px; font-weight: bold; color: #888; margin-top: 25px; margin-bottom: 8px; padding-left: 2px; text-transform: uppercase; letter-spacing: 0.05em;";
             compHeader.textContent = "🛒 Kupione produkty";
             shoppingListEl.appendChild(compHeader);
 
             completedItems.forEach(item => {
-                shoppingListEl.appendChild(createItemElement(item));
+                shoppingListEl.appendChild(renderujWiersz(item));
             });
         }
     } else {
@@ -267,8 +306,6 @@ function openList(listID, title, date) {
         shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
     }
 });
-
-}
 
 addBtn.addEventListener("click", () => {
     const value = itemInput.value.trim();
