@@ -349,6 +349,34 @@ addBtn.addEventListener("click", () => {
 
     }); // To zamyka onValue
 } // <<< TUTAJ BRAKOWAŁO TEGO NAWIASU! On prawidłorwo zamyka całą funkcję openList
+// Inteligentny słownik dopasowujący słowa do kategorii
+const bazaProduktow = {
+    "Warzywa i Owoce": ["jabko", "jabłko", "banan", "cebula", "ziemniak", "marchew", "pomidor", "ogórek", "cytryna", "truskaw", "borów", "czosnek", "sałat", "ziemniak"],
+    "Nabiał": ["ser", "serek", "mleko", "masło", "jogurt", "śmietana", "jajka", "twaróg", "kefir", "margaryna"],
+    "Pieczywo": ["chleb", "bułka", "bułki", "rogal", "graham", "bagietka", "drożdżówka"],
+    "Mięso i Ryby": ["kurczak", "szynka", "kiełbasa", "mięso", "parówki", "schab", "ryba", "łosoś", "krewetki", "mielone"],
+    "Napoje": ["woda", "sok", "cola", "pepsi", "kawa", "herbata", "piwo", "wino", "oranżada", "energetyk"],
+    "Chemia i Kosmetyki": ["mydło", "szampon", "proszek", "płyn", "papier", "pasta", "żel", "gąbka", "tasma", "taśma"],
+    "Mrożonki": ["lody", "mrożonka", "frytki", "pizza", "warzywa na patelnię", "pyzy", "pierogi", "zapiekanka"]
+};
+
+// Funkcja, która analizuje tekst i ustawia odpowiedni select
+function dopasujKategorieAutomatycznie(tekst) {
+    const czystyTekst = tekst.toLowerCase().trim();
+    
+    // Przeszukujemy naszą bazę produktów
+    for (const [kategoria, slowaKluczowe] of Object.entries(bazaProduktow)) {
+        for (const slowo of slowaKluczowe) {
+            // Sprawdzamy czy wpisany tekst zawiera dane słowo kluczowe
+            if (czystyTekst.includes(slowo)) {
+                document.getElementById("item-category").value = kategoria;
+                return; // Znaleziono dopasowanie, kończymy
+            }
+        }
+    }
+    // Jeśli nic nie pasuje, zostawiamy domyślne "Inne"
+    document.getElementById("item-category").value = "Inne";
+}
 
 addBtn.addEventListener("click", () => {
     const value = itemInput.value.trim();
@@ -362,6 +390,10 @@ addBtn.addEventListener("click", () => {
         });
         itemInput.value = "";
     }
+});
+// Automatyczna zmiana kategorii podczas pisania na klawiaturze
+itemInput.addEventListener("input", (e) => {
+    dopasujKategorieAutomatycznie(e.target.value);
 });
 
 backBtn.addEventListener("click", () => switchScreen(true));
@@ -381,12 +413,17 @@ if (SpeechRecognition) {
     });
 
     recognition.onresult = (event) => {
-        const tekstMowy = event.results[0][0].transcript;
-        itemInput.value = tekstMowy; // Wpisz tekst do pola tekstowego
-        
-        // Opcjonalnie: Automatyczne kliknięcie "Dodaj" po zakończeniu mówienia
-        setTimeout(() => addBtn.click(), 400); 
-    };
+        recognition.onresult = (event) => {
+    const tekstMowy = event.results[0][0].transcript; // Pobieramy tekst z mowy
+    itemInput.value = tekstMowy;
+    
+    // 1. Najpierw automatycznie dopasowujemy kategorię na podstawie mowy
+    dopasujKategorieAutomatycznie(tekstMowy);
+    
+    // 2. Dodajemy produkt po ułamku sekundy
+    setTimeout(() => addBtn.click(), 500); 
+};
+
 
     recognition.onend = () => {
         micBtn.style.background = "#2196F3"; // Powrót do niebieskiego koloru
