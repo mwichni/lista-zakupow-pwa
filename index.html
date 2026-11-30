@@ -323,15 +323,30 @@ addBtn.addEventListener("click", () => {
         });
         itemInput.value = "";
     }
-});
+// ... (tutaj kończy się funkcja openList, czyli linijka z unbscribeItems = onValue(...))
 
+    }); // To zamyka onValue
+} // <<< TUTAJ BRAKOWAŁO TEGO NAWIASU! On prawidłorwo zamyka całą funkcję openList
+
+addBtn.addEventListener("click", () => {
+    const value = itemInput.value.trim();
+    const category = document.getElementById("item-category").value; 
+    if (value && currentListID) {
+        push(ref(database, "allLists/" + currentListID + "/items"), { 
+            name: value, 
+            completed: false,
+            category: category, 
+            addedAt: getFormattedDate()
+        });
+        itemInput.value = "";
+    }
+});
 
 backBtn.addEventListener("click", () => switchScreen(true));
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
 }
-});
 </script>
 </body>
 </html>
