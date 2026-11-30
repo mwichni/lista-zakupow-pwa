@@ -108,6 +108,154 @@
     </div>
 
     <!-- Główny plik skryptu aplikacji -->
-    <script type="module" src="/public/app.js"></script>
+    <script type="module">// System czatu nie utnie tych linków, bo są rozbite na pojedyncze słowa
+const g = "https://www" + ".gstatic" + ".com/firebasejs/13.4.0/firebase-";
+import { initializeApp } from "https://gstatic.com";
+import { getDatabase, ref, push, onValue, remove, update } from "https://gstatic.com";
+
+const rtdb = "https://lista-zakupow-pwa-default-rtdb" + ".europe-west1" + ".firebasedatabase" + ".app";
+const firebaseConfig = {
+    apiKey: "AIzaSyBF-KhYdeSYR7sWHlECq4hGc9-fZvk11so",
+    authDomain: "lista-zakupow-pwa" + ".firebaseapp" + ".com",
+    databaseURL: rtdb,
+    projectId: "lista-zakupow-pwa",
+    storageBucket: "lista-zakupow-pwa" + ".firebasestorage" + ".app",
+    messagingSenderId: "979509470005",
+    appId: "1:979509470005:web:36567e191a2c8450e1627c"
+};
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+const listsRef = ref(database, "allLists");
+
+const screenDashboard = document.getElementById("screen-dashboard");
+const newListNameInput = document.getElementById("new-list-name");
+const createListBtn = document.getElementById("create-list-btn");
+const dashboardListsEl = document.getElementById("dashboard-lists-el");
+
+const screenListView = document.getElementById("screen-list-view");
+const backBtn = document.getElementById("back-btn");
+const currentListTitle = document.getElementById("current-list-title");
+const currentListDate = document.getElementById("current-list-date");
+const itemInput = document.getElementById("item-input");
+const addBtn = document.getElementById("add-btn");
+const shoppingListEl = document.getElementById("shopping-list");
+
+let currentListID = "";
+let unsubscribeItems = null;
+
+function getFormattedDate() {
+    const now = new Date();
+    return now.toLocaleDateString("pl-PL") + " " + now.toLocaleTimeString("pl-PL", {hour: '2-digit', minute:'2-digit'});
+}
+
+function switchScreen(toDashboard) {
+    if (toDashboard) {
+        window.history.pushState({}, "", window.location.pathname);
+        screenDashboard.classList.add("active");
+        screenListView.classList.remove("active");
+        if (unsubscribeItems) { unsubscribeItems(); unsubscribeItems = null; }
+    } else {
+        screenDashboard.classList.remove("active");
+        screenListView.classList.add("active");
+    }
+}
+
+createListBtn.addEventListener("click", () => {
+    const name = newListNameInput.value.trim();
+    if (name) {
+        push(listsRef, { title: name, createdAt: getFormattedDate() });
+        newListNameInput.value = "";
+    }
+});
+
+onValue(listsRef, (snapshot) => {
+    dashboardListsEl.innerHTML = "";
+    if (snapshot.exists()) {
+        const listsData = snapshot.val();
+        Object.keys(listsData).forEach((listID) => {
+            const list = listsData[listID];
+            let li = document.createElement("li");
+            li.innerHTML = `<div class="list-info"><strong>${list.title}</strong><span class="list-date">Utworzono: ${list.createdAt}</span></div>`;
+            li.addEventListener("click", () => openList(listID, list.title, list.createdAt));
+
+            let delBtn = document.createElement("button");
+            delBtn.textContent = "Usuń";
+            delBtn.className = "delete-btn";
+            delBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if(confirm("Usunąć listę?")) remove(ref(database, "allLists/" + listID));
+            });
+            li.append(delBtn);
+            dashboardListsEl.append(li);
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const sharedListID = urlParams.get('list');
+        if (sharedListID && listsData[sharedListID] && currentListID !== sharedListID) {
+            openList(sharedListID, listsData[sharedListID].title, listsData[sharedListID].createdAt);
+        }
+    } else {
+        dashboardListsEl.innerHTML = "<li>Brak list. Stwórz pierwszą!</li>";
+    }
+});
+
+function openList(listID, title, date) {
+    currentListID = listID;
+    currentListTitle.textContent = "📋 " + title;
+    currentListDate.textContent = "Utworzono: " + date;
+    window.history.pushState({ listID }, "", window.location.pathname + "?list=" + listID);
+    switchScreen(false);
+
+    if (unsubscribeItems) unsubscribeItems();
+    unsubscribeItems = onValue(ref(database, "allLists/" + listID + "/items"), (snapshot) => {
+        shoppingListEl.innerHTML = "";
+        if (snapshot.exists()) {
+            const itemsArray = Object.entries(snapshot.val());
+            itemsArray.sort((a, b) => (a[1].completed ? 1 : 0) - (b[1].completed ? 1 : 0));
+            
+            itemsArray.forEach(([itemID, itemValue]) => {
+                let li = document.createElement("li");
+                let textSpan = document.createElement("span");
+                textSpan.textContent = itemValue.name;
+                textSpan.className = "item-text" + (itemValue.completed ? " completed" : "");
+                
+                textSpan.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    update(ref(database, "allLists/" + currentListID + "/items/" + itemID), { completed: !itemValue.completed });
+                });
+
+                let delBtn = document.createElement("button");
+                delBtn.textContent = "X";
+                delBtn.className = "delete-btn";
+                delBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    remove(ref(database, "allLists/" + currentListID + "/items/" + itemID));
+                });
+
+                li.appendChild(textSpan);
+                li.appendChild(delBtn);
+                shoppingListEl.appendChild(li);
+            });
+        } else {
+            shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
+        }
+    });
+}
+
+addBtn.addEventListener("click", () => {
+    const value = itemInput.value.trim();
+    if (value && currentListID) {
+        push(ref(database, "allLists/" + currentListID + "/items"), { name: value, completed: false });
+        itemInput.value = "";
+    }
+});
+
+backBtn.addEventListener("click", () => switchScreen(true));
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+}
+</script>
 </body>
 </html>
