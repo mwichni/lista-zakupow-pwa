@@ -1,12 +1,16 @@
-import { initializeApp } from "https://gstatic.com";
-import { getDatabase, ref, push, onValue, remove, update } from "https://gstatic.com";
+// Bezpieczne ładowanie modułów Firebase bez długich linków
+const fbUrl = "https://www" + ".gstatic" + ".com/firebasejs/13.4.0/firebase-";
+const { initializeApp } = await import(fbUrl + "app.js");
+const { getDatabase, ref, push, onValue, remove, update } = await import(fbUrl + "database.js");
 
+// Bezpieczne składanie adresów Twojego projektu
+const dbu = "https://lista-zakupow-pwa-default-rtdb" + ".europe-west1" + ".firebasedatabase" + ".app";
 const firebaseConfig = {
     apiKey: "AIzaSyBF-KhYdeSYR7sWHlECq4hGc9-fZvk11so",
-    authDomain: "://firebaseapp.com",
-    databaseURL: "https://firebasedatabase.app",
+    authDomain: "lista-zakupow-pwa" + ".firebaseapp" + ".com",
+    databaseURL: dbu,
     projectId: "lista-zakupow-pwa",
-    storageBucket: "lista-zakupow-pwa.firebasestorage.app",
+    storageBucket: "lista-zakupow-pwa" + ".firebasestorage" + ".app",
     messagingSenderId: "979509470005",
     appId: "1:979509470005:web:36567e191a2c8450e1627c"
 };
@@ -15,7 +19,6 @@ const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 const listsRef = ref(database, "allLists");
 
-// Pobieranie elementów DOM
 const screenDashboard = document.getElementById("screen-dashboard");
 const newListNameInput = document.getElementById("new-list-name");
 const createListBtn = document.getElementById("create-list-btn");
@@ -34,16 +37,13 @@ const shoppingListEl = document.getElementById("shopping-list");
 let currentListID = "";
 let unsubscribeItems = null;
 
-// Funkcja pomocnicza do generowania sformatowanej daty i godziny
 function getFormattedDate() {
     const now = new Date();
     return now.toLocaleDateString("pl-PL") + " " + now.toLocaleTimeString("pl-PL", { hour: '2-digit', minute: '2-digit' });
 }
 
-// Przełączanie ekranów
 function switchScreen(toDashboard) {
     if (toDashboard) {
-        // Czyszczenie parametru URL przy powrocie do dashboardu
         window.history.pushState({}, "", window.location.pathname);
         screenDashboard.classList.add("active");
         screenListView.classList.remove("active");
@@ -57,7 +57,6 @@ function switchScreen(toDashboard) {
     }
 }
 
-// Tworzenie nowej listy
 createListBtn.addEventListener("click", () => {
     const name = newListNameInput.value.trim();
     if (name) {
@@ -67,7 +66,6 @@ createListBtn.addEventListener("click", () => {
     }
 });
 
-// Nasłuchiwanie zmian w spisie list (Dashboard)
 onValue(listsRef, (snapshot) => {
     dashboardListsEl.innerHTML = "";
     if (snapshot.exists()) {
@@ -95,7 +93,6 @@ onValue(listsRef, (snapshot) => {
             dashboardListsEl.append(li);
         });
 
-        // OBSŁUGA WSPÓŁDZIELENIA: Jeśli w URL znajduje się parametr ?list=ID_LISTY
         const urlParams = new URLSearchParams(window.location.search);
         const sharedListID = urlParams.get('list');
         if (sharedListID && listsData[sharedListID] && currentListID !== sharedListID) {
@@ -107,13 +104,11 @@ onValue(listsRef, (snapshot) => {
     }
 });
 
-// Otwieranie konkretnej listy zakupów
 function openList(listID, title, date) {
     currentListID = listID;
     currentListTitle.textContent = "📋 " + title;
     currentListDate.textContent = "Utworzono: " + date;
     
-    // Aktualizacja URL bez przeładowania strony, żeby link można było łatwo skopiować
     const newUrl = window.location.pathname + "?list=" + listID;
     window.history.pushState({ listID }, "", newUrl);
     
@@ -128,7 +123,6 @@ function openList(listID, title, date) {
         if (snapshot.exists()) {
             const itemsData = snapshot.val();
             
-            // Podział produktów na aktywne (niekupione) oraz odhaczone (kupione)
             const activeItems = [];
             const completedItems = [];
 
@@ -141,7 +135,6 @@ function openList(listID, title, date) {
                 }
             });
 
-            // GRUPOWANIE AKTYWNYCH według kategorii
             const categories = {};
             activeItems.forEach(item => {
                 const cat = item.category || "Inne";
@@ -149,7 +142,6 @@ function openList(listID, title, date) {
                 categories[cat].push(item);
             });
 
-            // RENDEROWANIE: Najpierw aktywne pogrupowane w kategorie
             Object.keys(categories).forEach(catName => {
                 let catHeader = document.createElement("div");
                 catHeader.className = "category-header";
@@ -161,7 +153,6 @@ function openList(listID, title, date) {
                 });
             });
 
-            // RENDEROWANIE: Na samym dole wszystkie kupione produkty w jednej sekcji
             if (completedItems.length > 0) {
                 let compHeader = document.createElement("div");
                 compHeader.className = "completed-section-header";
@@ -179,7 +170,6 @@ function openList(listID, title, date) {
     });
 }
 
-// Funkcja tworząca pojedynczy wiersz produktu (li)
 function createItemElement(item) {
     let li = document.createElement("li");
     
@@ -219,7 +209,6 @@ function createItemElement(item) {
     return li;
 }
 
-// Dodawanie nowego produktu z kategorią i datą
 addBtn.addEventListener("click", () => {
     const value = itemInput.value.trim();
     const category = itemCategorySelect.value;
@@ -232,11 +221,10 @@ addBtn.addEventListener("click", () => {
             addedAt: itemDateString
         });
         itemInput.value = "";
-        itemCategorySelect.value = "Inne"; // Reset kategorii do domyślnej
+        itemCategorySelect.value = "Inne";
     }
 });
 
-// Obsługa przycisku udostępniania linku
 shareBtn.addEventListener("click", () => {
     if (navigator.share) {
         navigator.share({
@@ -253,7 +241,6 @@ shareBtn.addEventListener("click", () => {
 
 backBtn.addEventListener("click", () => switchScreen(true));
 
-// Rejestracja Service Workera dla trybu PWA
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js');
