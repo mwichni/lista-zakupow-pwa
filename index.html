@@ -6,8 +6,7 @@
     <title>Multi-Lista Zakupów PWA</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4CAF50">
-            <style>
-        /* 1. DOMYŚLNE STYLE DLA TRYBU JASNEGO */
+    <style>
         :root {
             --bg-color: #f9f9f9;
             --card-bg: #ffffff;
@@ -22,39 +21,41 @@
         .subtitle { text-align: center; color: var(--subtitle-color); font-size: 14px; margin-bottom: 20px; }
         .screen { display: none; }
         .active { display: block; }
-        .flex-form { display: flex; gap: 10px; margin-bottom: 20px; }
-        input { flex: 1; padding: 12px; font-size: 16px; border: 1px solid var(--input-border); border-radius: 6px; background: var(--card-bg); color: var(--text-color); }
+        .flex-form { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        input, select { flex: 1; min-width: 150px; padding: 12px; font-size: 16px; border: 1px solid var(--input-border); border-radius: 6px; background: var(--card-bg); color: var(--text-color); }
         button { padding: 12px 18px; font-size: 16px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
         button.secondary { background: #666; margin-bottom: 15px; padding: 8px 12px; font-size: 14px; }
+        button.share-btn { background: #2196F3; font-size: 14px; padding: 8px 12px; margin-bottom: 15px; margin-left: 10px; }
         ul { list-style: none; padding: 0; }
         li { background: var(--card-bg); padding: 14px; margin-bottom: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: pointer; }
-        .list-info { display: flex; flex-direction: column; gap: 2px; }
-        .list-date { font-size: 11px; color: var(--subtitle-color); }
-        .item-text { font-size: 16px; transition: all 0.2s; }
+        .list-info, .item-info { display: flex; flex-direction: column; gap: 2px; }
+        .list-date, .item-date { font-size: 11px; color: var(--subtitle-color); }
+        .item-text { font-size: 16px; transition: all 0.2s; font-weight: 500; }
         .completed { text-decoration: line-through !important; color: #888888; opacity: 0.5; }
         .delete-btn { background: #f44336; padding: 6px 12px; font-size: 14px; color: white; border: none; border-radius: 4px; cursor: pointer; }
 
-        /* NOWOŚĆ: Linia oddzielająca kupione produkty od reszty listy */
-        li:has(.item-text.completed) {
-            transition: margin-top 0.3s ease;
+        /* Nagłówki kategorii produktowych */
+        .category-header {
+            font-size: 12px;
+            font-weight: bold;
+            color: #4CAF50;
+            text-transform: uppercase;
+            margin: 15px 0 5px 2px;
+            letter-spacing: 0.05em;
         }
-        li:not(:has(.completed)) + li:has(.completed) {
-            margin-top: 25px;
-            position: relative;
-        }
-        li:not(:has(.completed)) + li:has(.completed)::before {
-            content: "🛒 Kupione produkty";
-            position: absolute;
-            top: -22px;
-            left: 2px;
+
+        /* Linia oddzielająca kupione produkty od reszty */
+        .completed-section-header {
             font-size: 11px;
             font-weight: bold;
             color: var(--subtitle-color);
             text-transform: uppercase;
             letter-spacing: 0.05em;
+            margin-top: 25px;
+            margin-bottom: 8px;
+            padding-left: 2px;
         }
 
-        /* 2. AUTOMATYCZNY TRYB CIEMNY */
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg-color: #121212;
@@ -67,8 +68,8 @@
             li { box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
         }
     </style>
-
-    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+    <!-- Narzędzie deweloperskie eruda zostaje tak jak miałeś -->
+    <script src="https://jsdelivr.net"></script>
     <script>eruda.init();</script>
 </head>
 <body>
@@ -84,178 +85,29 @@
     </div>
 
     <div id="screen-list-view" class="screen">
-        <button id="back-btn" class="secondary">⬅ Powrót do menu</button>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <button id="back-btn" class="secondary">⬅ Menu</button>
+            <button id="share-btn" class="share-btn">🔗 Udostępnij</button>
+        </div>
         <h1 id="current-list-title">🛒 Lista</h1>
         <p id="current-list-date" class="subtitle"></p>
         <div class="flex-form">
             <input type="text" id="item-input" placeholder="Dodaj produkt..." autocomplete="off">
+            <select id="item-category">
+                <option value="Inne">📦 Inne</option>
+                <option value="Warzywa i Owoce">🍏 Warzywa / Owoce</option>
+                <option value="Nabiał">🧀 Nabiał</option>
+                <option value="Pieczywo">🍞 Pieczywo</option>
+                <option value="Mięso i Ryby">🥩 Mięso / Ryby</option>
+                <option value="Napoje">🥤 Napoje</option>
+                <option value="Chemia i Kosmetyki">🧼 Chemia / Dom</option>
+            </select>
             <button id="add-btn">Dodaj</button>
         </div>
         <ul id="shopping-list"></ul>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getDatabase, ref, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBF-KhYdeSYR7sWHlECq4hGc9-fZvk11so",
-            authDomain: "lista-zakupow-pwa.firebaseapp.com",
-            databaseURL: "https://lista-zakupow-pwa-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "lista-zakupow-pwa",
-            storageBucket: "lista-zakupow-pwa.firebasestorage.app",
-            messagingSenderId: "979509470005",
-            appId: "1:979509470005:web:36567e191a2c8450e1627c"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const database = getDatabase(app);
-        const listsRef = ref(database, "allLists");
-        const screenDashboard = document.getElementById("screen-dashboard");
-        const newListNameInput = document.getElementById("new-list-name");
-        const createListBtn = document.getElementById("create-list-btn");
-        const dashboardListsEl = document.getElementById("dashboard-lists-el");
-
-        const screenListView = document.getElementById("screen-list-view");
-        const backBtn = document.getElementById("back-btn");
-        const currentListTitle = document.getElementById("current-list-title");
-        const currentListDate = document.getElementById("current-list-date");
-        const itemInput = document.getElementById("item-input");
-        const addBtn = document.getElementById("add-btn");
-        const shoppingListEl = document.getElementById("shopping-list");
-
-        let currentListID = "";
-        let unsubscribeItems = null;
-
-        function switchScreen(toDashboard) {
-            if (toDashboard) {
-                screenDashboard.classList.add("active");
-                screenListView.classList.remove("active");
-                if (unsubscribeItems) {
-                    unsubscribeItems();
-                    unsubscribeItems = null;
-                }
-            } else {
-                screenDashboard.classList.remove("active");
-                screenListView.classList.add("active");
-            }
-        }
-
-        createListBtn.addEventListener("click", () => {
-            const name = newListNameInput.value.trim();
-            if (name) {
-                const now = new Date();
-                const dateString = now.toLocaleDateString("pl-PL") + " " + now.toLocaleTimeString("pl-PL", {hour: '2-digit', minute:'2-digit'});
-                push(listsRef, { title: name, createdAt: dateString });
-                newListNameInput.value = "";
-            }
-        });
-
-        onValue(listsRef, (snapshot) => {
-            dashboardListsEl.innerHTML = "";
-            if (snapshot.exists()) {
-                const listsData = snapshot.val();
-                Object.keys(listsData).forEach((listID) => {
-                    const list = listsData[listID];
-                    let li = document.createElement("li");
-                    li.innerHTML = `<div class="list-info"><strong>${list.title}</strong><span class="list-date">Utworzono: ${list.createdAt}</span></div>`;
-                    
-                    li.addEventListener("click", () => {
-                        openList(listID, list.title, list.createdAt);
-                    });
-
-                    let delBtn = document.createElement("button");
-                    delBtn.textContent = "Usuń";
-                    delBtn.className = "delete-btn";
-                    delBtn.addEventListener("click", (e) => {
-                        e.stopPropagation();
-                        if(confirm("Czy na pewno chcesz usunąć całą listę wraz z zawartością?")) {
-                            remove(ref(database, "allLists/" + listID));
-                        }
-                    });
-
-                    li.append(delBtn);
-                    dashboardListsEl.append(li);
-                });
-            } else {
-                dashboardListsEl.innerHTML = "<li>Brak utworzonych list. Stwórz pierwszą!</li>";
-            }
-        });
-
-                function openList(listID, title, date) {
-            currentListID = listID;
-            currentListTitle.textContent = "📋 " + title;
-            currentListDate.textContent = "Utworzono: " + date;
-            switchScreen(false);
-
-            const currentItemsRef = ref(database, "allLists/" + listID + "/items");
-            
-            unsubscribeItems = onValue(currentItemsRef, (snapshot) => {
-                shoppingListEl.innerHTML = "";
-                if (snapshot.exists()) {
-                    const itemsArray = Object.entries(snapshot.val());
-                    
-                    // AUTOMATYCZNE SORTOWANIE: Odhaczone (completed: true) spadają na dół
-                    itemsArray.sort((a, b) => {
-                        const aCompleted = a[1].completed ? 1 : 0;
-                        const bCompleted = b[1].completed ? 1 : 0;
-                        return aCompleted - bCompleted;
-                    });
-                    
-                    for (let i = 0; i < itemsArray.length; i++) {
-                        let currentItem = itemsArray[i];
-                        let itemID = currentItem[0];    
-                        let itemValue = currentItem[1]; 
-                        
-                        let li = document.createElement("li");
-                        
-                        let textSpan = document.createElement("span");
-                        textSpan.textContent = itemValue.name;
-                        textSpan.className = "item-text";
-                        if (itemValue.completed) {
-                            textSpan.classList.add("completed");
-                        }
-                        
-                        textSpan.addEventListener("click", (e) => {
-                            e.stopPropagation();
-                            update(ref(database, "allLists/" + currentListID + "/items/" + itemID), {
-                                completed: !itemValue.completed
-                            });
-                        });
-
-                        let delBtn = document.createElement("button");
-                        delBtn.textContent = "X";
-                        delBtn.className = "delete-btn";
-                        delBtn.addEventListener("click", (e) => {
-                            e.stopPropagation();
-                            remove(ref(database, "allLists/" + currentListID + "/items/" + itemID));
-                        });
-
-                        li.appendChild(textSpan);
-                        li.appendChild(delBtn);
-                        shoppingListEl.appendChild(li);
-                    }
-                } else {
-                    shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
-                }
-            });
-        }
-
-        addBtn.addEventListener("click", () => {
-            const value = itemInput.value.trim();
-            if (value && currentListID) {
-                push(ref(database, "allLists/" + currentListID + "/items"), { name: value, completed: false });
-                itemInput.value = "";
-            }
-        });
-
-        backBtn.addEventListener("click", () => switchScreen(true));
-
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js');
-            });
-        }
-    </script>
+    <!-- Główny plik skryptu aplikacji -->
+    <script type="module" src="/public/app.js"></script>
 </body>
 </html>
