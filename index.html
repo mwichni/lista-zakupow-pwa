@@ -209,47 +209,82 @@ function openList(listID, title, date) {
 
     if (unsubscribeItems) unsubscribeItems();
     unsubscribeItems = onValue(ref(database, "allLists/" + listID + "/items"), (snapshot) => {
-        shoppingListEl.innerHTML = "";
-        if (snapshot.exists()) {
-            const itemsArray = Object.entries(snapshot.val());
-            itemsArray.sort((a, b) => (a[1].completed ? 1 : 0) - (b[1].completed ? 1 : 0));
-            
-            itemsArray.forEach(([itemID, itemValue]) => {
-                let li = document.createElement("li");
-                let textSpan = document.createElement("span");
-                textSpan.textContent = itemValue.name;
-                textSpan.className = "item-text" + (itemValue.completed ? " completed" : "");
-                
-                textSpan.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    update(ref(database, "allLists/" + currentListID + "/items/" + itemID), { completed: !itemValue.completed });
-                });
+    shoppingListEl.innerHTML = "";
+    let doKupieniaLicznik = 0;
 
-                let delBtn = document.createElement("button");
-                delBtn.textContent = "X";
-                delBtn.className = "delete-btn";
-                delBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    remove(ref(database, "allLists/" + currentListID + "/items/" + itemID));
-                });
+    if (snapshot.exists()) {
+        const itemsData = snapshot.val();
+        const activeItems = [];
+        const completedItems = [];
 
-                li.appendChild(textSpan);
-                li.appendChild(delBtn);
-                shoppingListEl.appendChild(li);
+        Object.entries(itemsData).forEach(([itemID, itemValue]) => {
+            const item = { id: itemID, ...itemValue };
+            if (item.completed) {
+                completedItems.push(item);
+            } else {
+                activeItems.push(item);
+                doKupieniaLicznik++; // Zwiększamy licznik dla niekupionych
+            }
+        });
+
+        // Aktualizacja podglądu licznika w nagłówku listy
+        currentListDate.textContent = `Utworzono: ${date} | Do kupienia: ${doKupieniaLicznik}`;
+
+        // Grupowanie aktywnych produktów według kategorii
+        const categories = {};
+        activeItems.forEach(item => {
+            const cat = item.category || "Inne";
+            if (!categories[cat]) categories[cat] = [];
+            categories[cat].push(item);
+        });
+
+        // Wyświetlanie kategorii i produktów
+        Object.keys(categories).forEach(catName => {
+            let catHeader = document.createElement("div");
+            catHeader.className = "category-header";
+            catHeader.style.cssText = "font-size:12px; font-weight:bold; color:#4CAF50; margin:15px 0 5px 2px; text-transform:uppercase;";
+            catHeader.textContent = catName;
+            shoppingListEl.appendChild(catHeader);
+
+            categories[catName].forEach(item => {
+                shoppingListEl.appendChild(createItemElement(item)); // używa Twojej funkcji tworzenia li
             });
-        } else {
-            shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
+        });
+
+        // Kupione produkty lądują na samym dole
+        if (completedItems.length > 0) {
+            let compHeader = document.createElement("div");
+            compHeader.style.cssText = "font-size:11px; font-weight:bold; color:#888; margin-top:20px; text-transform:uppercase;";
+            compHeader.textContent = "🛒 Kupione produkty";
+            shoppingListEl.appendChild(compHeader);
+
+            completedItems.forEach(item => {
+                shoppingListEl.appendChild(createItemElement(item));
+            });
         }
-    });
+    } else {
+        currentListDate.textContent = `Utworzono: ${date} | Do kupienia: 0`;
+        shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
+    }
+});
+
 }
 
 addBtn.addEventListener("click", () => {
     const value = itemInput.value.trim();
+    // Pobieramy wybraną kategorię z menu select
+    const category = document.getElementById("item-category").value; 
     if (value && currentListID) {
-        push(ref(database, "allLists/" + currentListID + "/items"), { name: value, completed: false });
+        push(ref(database, "allLists/" + currentListID + "/items"), { 
+            name: value, 
+            completed: false,
+            category: category, // To zapisze kategorię w Firebase!
+            addedAt: getFormattedDate()
+        });
         itemInput.value = "";
     }
 });
+
 
 backBtn.addEventListener("click", () => switchScreen(true));
 
