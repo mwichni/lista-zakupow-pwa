@@ -390,26 +390,27 @@ addBtn.addEventListener("click", () => {
     }
 });
 // Obsługa przycisku udostępniania
-shareBtn.addEventListener("click", () => {
-    const shareUrl = window.location.href; // Pobiera aktualny link do listy z parametrem ?list=ID
+shareBtn.addEventListener("click", () => { // Zwykła funkcja, bez async
+    const shareUrl = window.location.href;
+    
     if (navigator.share) {
-        try {
-            await navigator.share({
-                title: 'Moja lista zakupów',
-                text: 'Zobacz moją listę zakupów i kupujmy razem!',
-                url: shareUrl
-            });
-        } catch (err) {
+        // Zamiast await używamy .catch() do przechwycenia błędów
+        navigator.share({
+            title: 'Moja lista zakupów',
+            text: 'Zobacz moją listę zakupów i kupujmy razem!',
+            url: shareUrl
+        }).catch(err => {
             console.log('Anulowano udostępnianie:', err);
-        }
+        });
     } else {
-        // Alternatywa dla przeglądarek, które nie obsługują navigator.share (np. niektóre na PC)
-        try {
-            await navigator.clipboard.writeText(shareUrl);
-            alert("Link do listy został skopiowany do schowka!");
-        } catch (err) {
-            alert("Nie udało się skopiować linku: " + shareUrl);
-        }
+        // Wersja dla schowka również bez await – używa .then().catch()
+        navigator.clipboard.writeText(shareUrl)
+            .then(() => {
+                alert("Link do listy został skopiowany do schowka!");
+            })
+            .catch(err => {
+                alert("Nie udało się skopiować linku: " + shareUrl);
+            });
     }
 });
 
