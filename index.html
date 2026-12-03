@@ -36,7 +36,7 @@
         border-radius: 6px;
         cursor: pointer;
         font-weight: bold;
-        display: inline-block !important;
+        display: inline-flex !important;
         }
 
         ul { list-style: none; padding: 0; }
@@ -98,9 +98,10 @@
     </div>
 
     <div id="screen-list-view" class="screen">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <button id="back-btn" class="secondary">⬅ Menu</button>
-            <button id="share-btn" class="share-btn">🔗 Udostępnij</button>
+        <!-- Ten kontener musi mieć dopisaną szerokość 100% -->
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px;">
+            <button id="back-btn" class="secondary" style="margin: 0;">⬅ Menu</button>
+            <button id="share-btn" class="share-btn" style="margin: 0;">🔗 Udostępnij</button>
         </div>
         <h1 id="current-list-title">🛒 Lista</h1>
         <p id="current-list-date" class="subtitle"></p>
@@ -345,11 +346,8 @@ function openList(listID, title, date) {
         shoppingListEl.innerHTML = "<li>Lista jest pusta 👍</li>";
     }
 });
+}
 
-
-// ... (tutaj kończy się funkcja openList, czyli linijka z unbscribeItems = onValue(...))
-} // <<< TUTAJ BRAKOWAŁO TEGO NAWIASU! On prawidłorwo zamyka całą funkcję openList
-// Inteligentny słownik dopasowujący słowa do kategorii
 const bazaProduktow = {
     "Warzywa i Owoce": ["jabko", "jabłko", "banan", "cebula", "ziemniak", "marchew", "pomidor", "ogórek", "cytryna", "truskaw", "borów", "czosnek", "sałat", "ziemniak"],
     "Nabiał": ["ser", "serek", "mleko", "masło", "jogurt", "śmietana", "jajka", "twaróg", "kefir", "margaryna"],
