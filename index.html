@@ -149,6 +149,7 @@ const dashboardListsEl = document.getElementById("dashboard-lists-el");
 
 const screenListView = document.getElementById("screen-list-view");
 const backBtn = document.getElementById("back-btn");
+const shareBtn = document.getElementById("share-btn");
 const currentListTitle = document.getElementById("current-list-title");
 const currentListDate = document.getElementById("current-list-date");
 const itemInput = document.getElementById("item-input");
@@ -406,6 +407,29 @@ itemInput.addEventListener("input", (e) => {
 });
 
 backBtn.addEventListener("click", () => switchScreen(true));
+shareBtn.addEventListener("click", async () => {
+    const shareUrl = window.location.href; // Pobiera aktualny link z ?list=ID
+    
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: 'Moja lista zakupów',
+                text: 'Zobacz moją listę zakupów i kupujmy razem!',
+                url: shareUrl
+            });
+        } catch (err) {
+            console.log('Anulowano udostępnianie lub wystąpił błąd:', err);
+        }
+    } else {
+        // Alternatywa dla przeglądarek, które nie obsługują navigator.share (np. na komputerze)
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            alert("Link do listy został skopiowany do schowka!");
+        } catch (err) {
+            alert("Nie udało się skopiować linku automatycznie: " + shareUrl);
+        }
+    }
+});
 const micBtn = document.getElementById("mic-btn");
 
 // Sprawdzamy, czy telefon obsługuje rozpoznawanie mowy
