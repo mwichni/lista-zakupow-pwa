@@ -251,7 +251,7 @@ li.addEventListener("click", () => {
 update(ref(database, "allLists/" + currentListID + "/items/" + item.id), {
 completed: !item.completed
 });
-});
+
 let delBtn = document.createElement("button");
 delBtn.textContent = "X";
 delBtn.className = "delete-btn";
@@ -263,6 +263,7 @@ li.appendChild(infoDiv);
 li.appendChild(delBtn);
 return li;
 };
+
 Object.keys(categories).forEach(catName => {
 let catHeader = document.createElement("div");
 catHeader.className = "category-header";
@@ -276,13 +277,14 @@ const ikonyKategorii = {
 "Chemia i Kosmetyki": "🧼",
 "Mrożonki": "❄️"
 };
+
 const ikona = ikonyKategorii[catName] || "📦";
 catHeader.textContent = ${ikona} ${catName};
 shoppingListEl.appendChild(catHeader);
 categories[catName].forEach(item => {
 shoppingListEl.appendChild(renderujWiersz(item));
 });
-});
+
 if (completedItems.length > 0) {
 let compHeader = document.createElement("div");
 compHeader.style.cssText = "font-size: 11px; font-weight: bold; color: #888; margin-top: 20px; text-transform: uppercase;";
