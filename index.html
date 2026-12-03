@@ -390,7 +390,7 @@ addBtn.addEventListener("click", () => {
     }
 });
 // Obsługa przycisku udostępniania
-shareBtn.addEventListener("click", async () => {
+shareBtn.addEventListener("click", () => {
     const shareUrl = window.location.href; // Pobiera aktualny link do listy z parametrem ?list=ID
     if (navigator.share) {
         try {
