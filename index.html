@@ -10,7 +10,7 @@
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             margin: 0;
-            padding: 16px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -26,112 +26,143 @@
         .calc-box {
             background-color: #111111;
             border: 1px solid #222222;
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 24px;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 14px;
             box-sizing: border-box;
             width: 100%;
         }
 
+        .calc-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .calc-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .calc-title {
-            margin-top: 0;
-            margin-bottom: 16px;
-            font-size: 1.3rem;
+            margin: 0;
+            font-size: 1rem;
             font-weight: 700;
-            border-bottom: 2px solid #007bff;
-            padding-bottom: 6px;
-            display: inline-block;
+            color: #ffffff;
         }
 
-        .form-group {
-            margin: 16px 0;
+        .calc-toggle-icon {
+            font-size: 0.8rem;
+            color: #888888;
+            transition: transform 0.2s ease;
         }
 
-        .form-group label {
-            display: block;
+        .calc-content {
+            border-top: 1px solid #222222;
+            margin-top: 8px;
+            padding-top: 8px;
+            overflow: hidden;
+        }
+
+        /* Klasa sterująca ukrywaniem zawartości */
+        .calc-box.collapsed .calc-content {
+            display: none;
+        }
+
+        .input-inline-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
             margin-bottom: 8px;
-            color: #b3b3b3;
-            font-size: 0.95rem;
+        }
+
+        .input-inline-wrap label {
+            color: #888888;
+            font-size: 0.8rem;
         }
 
         .calc-input {
-            padding: 12px;
-            width: 100%;
+            padding: 6px 8px;
+            width: 80px;
             border: 1px solid #333333;
-            border-radius: 8px;
-            font-size: 1.1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
             box-sizing: border-box;
             background-color: #222222;
             color: #ffffff;
             font-weight: bold;
+            text-align: center;
         }
 
-        .calc-input:focus {
-            outline: none;
-            border-color: #007bff;
-        }
-
-        .ingredients-title {
-            margin: 20px 0 10px 0;
-            color: #cccccc;
-            font-size: 1rem;
-        }
-
-        .ingredients-list {
+        .ingredients-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 16px;
             list-style-type: none;
             padding-left: 0;
             margin: 0;
         }
 
-        .ingredients-list li {
-            padding: 10px 0;
-            border-bottom: 1px solid #222222;
-            color: #e6e6e6;
-            font-size: 1rem;
+        .ingredients-grid li {
+            padding: 4px 0;
+            border-bottom: 1px solid #1a1a1a;
+            color: #cccccc;
+            font-size: 0.85rem;
             display: flex;
             justify-content: space-between;
         }
 
-        .salt-row {
-            padding: 12px 0;
-            margin-top: 6px;
-            border-top: 2px dashed #333333;
+        .salt-box-full {
+            grid-column: span 2;
+            margin-top: 4px;
+            padding-top: 6px;
+            border-top: 1px dashed #333333;
+        }
+
+        .salt-main-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
             color: #ffffff;
-            flex-direction: column;
+            font-size: 0.9rem;
         }
 
         .salt-details {
-            font-size: 0.8rem;
-            color: #777777;
-            margin-top: 4px;
+            font-size: 0.75rem;
+            color: #666666;
+            margin-top: 1px;
         }
 
-        /* --- STYLIZACJA REZSZTY APLIKACJI (ZGODNIE ZE SCREENEM) --- */
+        /* --- STYLIZACJA POZOSTAŁYCH ELEMENTÓW UI --- */
         .app-title {
             text-align: center;
-            font-size: 2rem;
-            margin: 24px 0 12px 0;
+            font-size: 1.6rem;
+            margin: 10px 0 4px 0;
             font-weight: bold;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .range-slider {
             width: 100%;
-            margin: 16px 0 24px 0;
+            margin: 8px 0 12px 0;
             -webkit-appearance: none;
             background: #333;
-            height: 6px;
-            border-radius: 3px;
+            height: 4px;
+            border-radius: 2px;
         }
 
         .range-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             background: #007bff;
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
             cursor: pointer;
         }
@@ -139,60 +170,63 @@
         .section-subtitle {
             text-align: center;
             color: #888888;
-            font-size: 0.95rem;
-            margin-bottom: 16px;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
         }
 
         .list-creator {
             display: flex;
             gap: 8px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .input-main {
             flex: 1;
-            padding: 12px;
+            padding: 10px;
             background: #111;
             border: 1px solid #222;
-            border-radius: 8px;
+            border-radius: 6px;
             color: white;
+            font-size: 0.9rem;
         }
 
         .btn-create {
             background-color: #28a745;
             color: white;
             border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
+            padding: 10px 16px;
+            border-radius: 6px;
             font-weight: bold;
             cursor: pointer;
+            font-size: 0.9rem;
         }
 
         .list-item-card {
             background: #111;
             border: 1px solid #222;
-            padding: 14px;
+            padding: 12px;
             border-radius: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
         .list-info-meta {
-            font-size: 0.75rem;
-            color: #666;
-            margin-top: 4px;
+            font-size: 0.7rem;
+            color: #555;
+            margin-top: 2px;
         }
 
         .btn-delete {
             background-color: #dc3545;
             color: white;
             border: none;
-            padding: 8px 14px;
+            padding: 6px 12px;
             border-radius: 6px;
             font-weight: bold;
             cursor: pointer;
+            font-size: 0.85rem;
         }
     </style>
 </head>
@@ -200,22 +234,29 @@
 
     <div class="container">
 
-        <!-- NOWA FUNKCJA: KALKULATOR PRZYPRAW -->
-        <div class="calc-box">
-            <h3 class="calc-title">Kalkulator przypraw do mielonych</h3>
-            
-            <div class="form-group">
-                <label for="waga-miesa">Waga mięsa (w gramach):</label>
-                <input type="number" id="waga-miesa" value="500" min="1" step="50" class="calc-input">
+        <!-- KALKULATOR PRZYPRAW -->
+        <div id="calc-container" class="calc-box">
+            <div class="calc-header-row" id="calc-header">
+                <div class="calc-title-area">
+                    <span class="calc-toggle-icon" id="calc-arrow">▼</span>
+                    <h3 class="calc-title">Przyprawy do mielonych</h3>
+                </div>
             </div>
-
-            <h4 class="ingredients-title">Potrzebne składniki:</h4>
-            <ul id="lista-przypraw" class="ingredients-list">
-                <!-- Składniki i wartości generowane dynamicznie przez skrypt -->
-            </ul>
+            
+            <div class="calc-content">
+                <div class="input-inline-wrap">
+                    <label for="waga-miesa">Mięso:</label>
+                    <input type="number" id="waga-miesa" value="1000" min="1" step="50" class="calc-input">
+                    <label style="margin-left:-2px;">g</label>
+                </div>
+                
+                <ul id="lista-przypraw" class="ingredients-grid">
+                    <!-- Wygenerowane dynamicznie przez JS -->
+                </ul>
+            </div>
         </div>
 
-        <!-- SEKZCJA: MOJE LISTY (ODWZOROWANIE TWOJEGO UI) -->
+        <!-- REZSZTA TWOJEJ APLIKACJI -->
         <h2 class="app-title">📋 Moje Listy</h2>
         
         <input type="range" class="range-slider" min="0" max="100" value="45">
@@ -227,10 +268,9 @@
             <button class="btn-create">Stwórz</button>
         </div>
 
-        <!-- Przykładowe kafelki list z Twojego zrzutu -->
         <div class="list-item-card">
             <div>
-                <div style="font-weight: bold;">Lista zakupów</div>
+                <div style="font-weight: bold; font-size: 0.95rem;">Lista zakupów</div>
                 <div class="list-info-meta">Utworzono: 29.11.2026 21:35</div>
             </div>
             <button class="btn-delete">Usuń</button>
@@ -238,72 +278,93 @@
 
         <div class="list-item-card">
             <div>
-                <div style="font-weight: bold;">Test</div>
+                <div style="font-weight: bold; font-size: 0.95rem;">Test</div>
                 <div class="list-info-meta">Utworzono: 30.11.2026 18:44</div>
             </div>
             <button class="btn-delete">Usuń</button>
         </div>
 
     </div>
-
-    <!-- LOGIKA KALKULATORA KUCHENNEGO -->
+    <!-- LOGIKA KALKULATORA KUCHENNEGO ORAZ INTERFEJSU ZWIJANIA -->
     <script>
         (function() {
-            // Dane wejściowe przeliczone na 1000g (1kg) mięsa z Twojego arkusza
+            // Skorygowane wagi na 1kg mięsa z pierwszego wiersza danych tabeli
             const proporcjeMielone = [
-                { nazwa: "Płatki owsiane / bułka tarta", iloscNaKg: 100, jednostka: "g" },
+                { nazwa: "Płatki / bułka", iloscNaKg: 100, jednostka: "g" },
                 { nazwa: "Mleko", iloscNaKg: 100, jednostka: "g" },
                 { nazwa: "Cebula", iloscNaKg: 200, jednostka: "g" },
-                { nazwa: "Gałka muszkatołowa", iloscNaKg: 2, jednostka: "g" },
-                { nazwa: "Pieprz czarny", iloscNaKg: 4, jednostka: "g" },
-                { nazwa: "Pieprz biały", iloscNaKg: 3, jednostka: "g" },
-                { nazwa: "Pieprz ziołowy", iloscNaKg: 4, jednostka: "g" }
+                { nazwa: "G. muszkatoł.", iloscNaKg: 2.4, jednostka: "g" },
+                { nazwa: "Pieprz czarny", iloscNaKg: 4.8, jednostka: "g" },
+                { nazwa: "Pieprz biały", iloscNaKg: 3.6, jednostka: "g" },
+                { nazwa: "Pieprz ziołowy", iloscNaKg: 4.8, jednostka: "g" }
             ];
-
+            
+            const calcContainer = document.getElementById('calc-container');
+            const calcHeader = document.getElementById('calc-header');
+            const calcArrow = document.getElementById('calc-arrow');
             const inputWaga = document.getElementById('waga-miesa');
             const listaHtml = document.getElementById('lista-przypraw');
-
-            if (!inputWaga || !listaHtml) return;
-
+            
+            if (!inputWaga || !listaHtml || !calcContainer || !calcHeader || !calcArrow) return;
+            
+            // --- STAN ZWIJANIA (PERSYSTENCJA W LOCALSTORAGE) ---
+            const isCollapsed = localStorage.getItem('mieloneCalcCollapsed') === 'true';
+            if (isCollapsed) {
+                calcContainer.classList.add('collapsed');
+                calcArrow.textContent = '▶';
+            }
+            
+            calcHeader.addEventListener('click', () => {
+                const willCollapse = !calcContainer.classList.contains('collapsed');
+                
+                if (willCollapse) {
+                    calcContainer.classList.add('collapsed');
+                    calcArrow.textContent = '▶';
+                } else {
+                    calcContainer.classList.remove('collapsed');
+                    calcArrow.textContent = '▼';
+                }
+                localStorage.setItem('mieloneCalcCollapsed', willCollapse);
+            });
+            
+            // --- DYNAMICZNY KALKULATOR MATEMATYCZNY ---
             function przelicziWyswietl() {
                 const waga = parseFloat(inputWaga.value) || 0;
                 const przelicznik = waga / 1000;
                 
                 listaHtml.innerHTML = '';
-
-                // 1. Renderowanie standardowych przypraw i dodatków
+                
+                // Przeliczanie składników z dokładnością do 1 miejsca po przecinku
                 proporcjeMielone.forEach(item => {
                     let ilosc = (item.iloscNaKg * przelicznik).toFixed(1);
                     if (ilosc.endsWith('.0')) ilosc = parseInt(ilosc);
-
+                    
                     const li = document.createElement('li');
-                    li.innerHTML = `<span>${item.nazwa}</span> <strong>${ilosc}${item.jednostka}</strong>`;
+                    li.innerHTML = `<span>${item.nazwa}</span><strong>${ilosc}g</strong>`;
                     listaHtml.appendChild(li);
                 });
-
-                // 2. Logika sumowania i skalowania soli (16g mięso + 3.2g dodatki)
+                
+                // Precyzyjna kalkulacja soli na podstawie wiersza danych (16g + 3.2g = 19.2g na 1kg)
                 const solMieso = 16 * przelicznik;
                 const solDodatki = 3.2 * przelicznik;
                 let solRazem = (solMieso + solDodatki).toFixed(1);
                 if (solRazem.endsWith('.0')) solRazem = parseInt(solRazem);
-
+                
                 const liSol = document.createElement('li');
-                liSol.className = "salt-row";
+                liSol.className = "salt-box-full";
                 liSol.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; width: 100%;">
-                        <span>Sól (razem)</span> <strong>${solRazem}g</strong>
+                    <div class="salt-main-row">
+                        <span>Sól (razem)</span><strong>${solRazem}g</strong>
                     </div>
                     <div class="salt-details">(mięso: ${solMieso.toFixed(1)}g + dodatki: ${solDodatki.toFixed(1)}g)</div>
                 `;
                 listaHtml.appendChild(liSol);
             }
-
-            // Podpięcie reakcji pod wprowadzanie zmian
-            inputWaga.addEventListener('input', przelicziWyswietl);
             
-            // Wywołanie startowe przy załadowaniu pliku
+            inputWaga.addEventListener('input', przelicziWyswietl);
             przelicziWyswietl();
         })();
     </script>
-</body>
-</html>
+    </body>
+    
+    </html>
