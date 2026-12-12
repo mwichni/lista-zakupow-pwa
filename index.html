@@ -98,6 +98,24 @@
     <script>eruda.init();</script>
 </head>
 <body>
+    <!-- Sekcja Kalkulatora Przypraw do Kotletów Mielonych -->
+    <div id="kalkulator-mielone" style="padding: 16px; border: 1px solid #e0e0e0; border-radius: 12px; margin: 16px 0; background-color: #fafafa; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    <h3 style="margin-top: 0; color: #333; font-size: 1.2rem; border-bottom: 2px solid #007bff; padding-bottom: 6px; display: inline-block;">Kalkulator przypraw do mielonych</h3>
+    
+    <div style="margin: 14px 0;">
+        <label for="waga-miesa" style="display: block; margin-bottom: 6px; font-weight: 600; color: #555;">Waga mięsa (w gramach):</label>
+        <input type="number" id="waga-miesa" value="500" min="1" step="50" style="padding: 8px 12px; width: 120px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; box-sizing: border-box;">
+    </div>
+
+    <h4 style="margin: 16px 0 8px 0; color: #444;">Potrzebne składniki:</h4>
+    <ul id="lista-przypraw" style="list-style-type: none; padding-left: 0; margin-bottom: 16px;">
+        <!-- Elementy generowane automatycznie przez app.js -->
+    </ul>
+    
+    <button id="dodaj-mielone-do-zakupow" style="padding: 10px 16px; background-color: #007bff; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; transition: background-color 0.2s;">
+        Dodaj składniki do listy zakupów
+    </button>
+</div>
 
     <div id="screen-dashboard" class="screen active">
         <h1>📋 Moje List</h1>
@@ -106,7 +124,7 @@
         🔍 Rozmiar interfejsu:
     </label>
     <input type="range" id="scale-slider" min="12" max="24" value="16" style="width: 100%; cursor: pointer;">
-</div>
+    </div>
 
         <p class="subtitle">Wybierz listę lub stwórz nową</p>
         <div class="flex-form">
