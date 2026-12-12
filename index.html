@@ -9,44 +9,65 @@
     <style>
     /* ROZWIĄZANIE PROBLEMU PRZEWIJANIA: Pełne odblokowanie natywnego scrollowania całej strony */
     /* Gwarantuje płynne przewijanie oraz responsywność na każdym smartfonie */
+    /* CAŁKOWITA REFORMACJA SKALOWANIA: Usuwamy wszelkie sztywne blokady */
     html, body {
         background-color: #000000;
         color: #ffffff;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         margin: 0;
         padding: 0;
-        overflow-y: auto !important;
+        /* Gwarantuje płynny gest scrollowania i wyciąga lupkę na widoczną pozycję */
+        overflow-y: auto !important; 
         height: auto !important;
         min-height: 100vh;
         -webkit-overflow-scrolling: touch;
         box-sizing: border-box;
     }
     
-    /* KLUCZOWA POPRAWKA: Zmniejszono max-width do 92% i dodano padding po bokach */
+    /* KLUCZOWA ZMIANA: Wymuszenie 90% szerokości z marginesem bezpieczeństwa na boki */
     .container {
-        width: 100%;
+        width: 90% !important;
         max-width: 420px; 
-        width: 92%;        /* Zabezpiecza margines od krawędzi ekranu telefonu */
         box-sizing: border-box;
-        padding: 16px 8px; /* Bezpieczna przestrzeń wewnątrz */
-        margin: 0 auto;
-        padding-bottom: 140px;
+        padding: 16px 4px;
+        margin: 0 auto !important;
+        padding-bottom: 160px; /* Dodatkowa przestrzeń gwarantuje, że pasek nawigacji telefonu niczego nie zasłoni */
     }
     
-    /* Wymuszenie proporcjonalnego dopasowywania wszystkich dzieci w kontenerze */
+    /* Wymuszenie elastyczności na wszystkich elementach potomnych formularza */
     .container * {
-        box-sizing: border-box;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
     }
     
-    /* Dodatkowa poprawka suwaka, aby nie uciekał na boki */
+    /* Korekta suwaka – zabezpieczenie przed rozpychaniem krawędzi ekranu */
     .range-slider {
-        width: 100%;
-        max-width: 100%;
-        margin: 12px 0 20px 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 14px 0 22px 0;
         -webkit-appearance: none;
         background: #333;
         height: 4px;
         border-radius: 2px;
+    }
+    
+    /* Korekta kreatora nowych list (pole + przycisk Stwórz) */
+    .list-creator {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        width: 100% !important;
+    }
+    
+    .input-main {
+        flex: 1;
+        min-width: 0; /* Kluczowe: zapobiega ignorowaniu elastyczności w układach flex */
+        padding: 10px;
+        background: #111;
+        border: 1px solid #222;
+        border-radius: 6px;
+        color: white;
+        font-size: 0.9rem;
     }
 
     /* --- STYLIZACJA INTERFEJSU KALKULATORA --- */
@@ -255,25 +276,25 @@
 </head>
 <body>
 <!-- DYNAMICZNY KOMPONENT KALKULATORA -->
-<div id="calc-container" class="calc-box">
-    <div class="calc-header-row" id="calc-header">
-        <div class="calc-title-area">
-            <span class="calc-toggle-icon" id="calc-arrow">▼</span>
-            <h3 class="calc-title">Kalkulator Przypraw do mielonych</h3>
-        </div>
-    </div>
-    
-    <div class="calc-content">
-        <div class="input-inline-wrap">
-            <label for="waga-miesa">Mięso:</label>
-            <input type="number" id="waga-miesa" value="1000" min="1" step="50" class="calc-input">
-            <label style="margin-left:-2px;">g</label>
+<!-- INTERFEJS KALKULATORA Z DOPASOWANYM ROZMIAREM FORMULARZY -->
+    <div id="calc-container" class="calc-box" style="background-color: #111111; border: 1px solid #222222; border-radius: 12px; padding: 12px; margin-bottom: 18px; box-sizing: border-box; width: 100%;">
+        <div class="calc-header-row" id="calc-header" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 4px; cursor: pointer; user-select: none;">
+            <div class="calc-title-area" style="display: flex; align-items: center; gap: 8px;">
+                <span class="calc-toggle-icon" id="calc-arrow">▼</span>
+                <h3 class="calc-title" style="margin: 0; font-size: 1rem; font-weight: 700; color: #ffffff;">Kalkulator Przypraw do mielonych</h3>
+            </div>
         </div>
         
-        <ul id="lista-przypraw" class="ingredients-grid"></ul>
+        <div class="calc-content">
+            <div class="input-inline-wrap" style="display: flex; align-items: center; gap: 6px; margin-bottom: 12px;">
+                <label for="waga-miesa" style="color: #888888; font-size: 0.8rem;">Mięso:</label>
+                <input type="number" id="waga-miesa" value="1000" min="1" step="50" class="calc-input" style="padding: 6px 8px; width: 80px; border: 1px solid #333333; border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; background-color: #222222; color: #ffffff; font-weight: bold; text-align: center;">
+                <label style="margin-left: -2px; color: #888888; font-size: 0.8rem;">g</label>
+            </div>
+            
+            <ul id="lista-przypraw" class="ingredients-grid"></ul>
+        </div>
     </div>
-</div>
-</div>
 
     <div id="screen-dashboard" class="screen active">
         <h1>📋 Moje Listy</h1>
