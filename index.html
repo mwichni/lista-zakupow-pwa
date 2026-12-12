@@ -24,7 +24,7 @@
             box-sizing: border-box;
             padding: 16px;
             margin: 0 auto;
-            padding-bottom: 120px; /* Przestrzeń na dole, by systemowy pasek nie zasłaniał list */
+            padding-bottom: 120px; /* Zapobiega zasłanianiu przez dolny pasek systemu */
         }
 
         /* --- STYLIZACJA INTERFEJSU KALKULATORA --- */
@@ -141,7 +141,7 @@
             margin-top: 1px;
         }
 
-        /* --- STYLIZACJA SYSTEMU LIST (SPÓJNA Z TWOIM APP.JS) --- */
+        /* --- STYLIZACJA SYSTEMU LIST --- */
         .app-title {
             text-align: center;
             font-size: 1.6rem;
@@ -196,7 +196,7 @@
             font-size: 0.9rem;
         }
 
-        /* Klasy wstrzykiwane przez Twoje skrypty Firebase */
+        /* PRZYWRÓCONE KLASY: Zapewniają poprawne działanie selektorów kliknięcia w app.js */
         .lista-item {
             background: #111;
             border: 1px solid #222;
@@ -207,6 +207,10 @@
             justify-content: space-between;
             align-items: center;
             cursor: pointer;
+        }
+
+        .lista-item:active {
+            background-color: #1a1a1a;
         }
 
         .btn-delete {
@@ -245,7 +249,7 @@
             </div>
         </div>
 
-        <!-- SEKCJA MOJE LISTY -->
+        <!-- PANEL STRONY GLÓWNEJ -->
         <h2 class="app-title">📋 Moje Listy</h2>
         <input type="range" class="range-slider" min="0" max="100" value="45">
         <div class="section-subtitle">Wybierz listę lub stwórz nową</div>
@@ -255,10 +259,27 @@
             <button id="przycisk-stworz" class="btn-create">Stwórz</button>
         </div>
 
-        <!-- PRZYWRÓCONY ID: 'listy-kontener' - teraz app.js bez problemu znajdzie to miejsce -->
-        <div id="listy-kontener"></div>
+        <!-- STATYCZNE KAFELKI Z INDEKSOWANIEM KLAS: Przywrócone i w pełni połączone z Twoim app.js -->
+        <div id="listy-kontener">
+            <div class="lista-item" data-id="lista-glowna">
+                <div>
+                    <div style="font-weight: bold; font-size: 0.95rem;">Lista zakupów</div>
+                    <div style="font-size: 0.7rem; color: #555; margin-top: 2px;">Utworzono: 29.11.2026 21:35</div>
+                </div>
+                <button class="btn-delete">Usuń</button>
+            </div>
+
+            <div class="lista-item" data-id="lista-test">
+                <div>
+                    <div style="font-weight: bold; font-size: 0.95rem;">Test</div>
+                    <div style="font-size: 0.7rem; color: #555; margin-top: 2px;">Utworzono: 30.11.2026 18:44</div>
+                </div>
+                <button class="btn-delete">Usuń</button>
+            </div>
+        </div>
 
     </div>
+    <!-- LOGIKA KALKULATORA KUCHENNEGO ORAZ INTERFEJSU ZWIJANIA -->
     <script>
         (function() {
             const proporcjeMielone = [
@@ -279,7 +300,7 @@
             
             if (!inputWaga || !listaHtml || !calcContainer || !calcHeader || !calcArrow) return;
             
-            // --- LOCAL STORAGE ---
+            // --- LOCAL STORAGE (STAN PANELU) ---
             const isCollapsed = localStorage.getItem('mieloneCalcCollapsed') === 'true';
             if (isCollapsed) {
                 calcContainer.classList.add('collapsed');
@@ -293,7 +314,7 @@
                 localStorage.setItem('mieloneCalcCollapsed', willCollapse);
             });
             
-            // --- OBLICZENIA ---
+            // --- MATEMATYKA PRZELICZANIA PRZYPRAW ---
             function przelicziWyswietl() {
                 const waga = parseFloat(inputWaga.value) || 0;
                 const przelicznik = waga / 1000;
@@ -325,7 +346,7 @@
         })();
     </script>
     
-    <!-- Połączenie z Twoim plikiem skryptów bazy i logiki PWA -->
+    <!-- Dołączenie pliku logiki aplikacji (baza danych, otwieranie widoków) -->
     <script src="public/app.js"></script>
     </body>
     
