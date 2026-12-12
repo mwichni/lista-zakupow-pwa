@@ -8,25 +8,45 @@
     <meta name="theme-color" content="#4CAF50">
     <style>
     /* ROZWIĄZANIE PROBLEMU PRZEWIJANIA: Pełne odblokowanie natywnego scrollowania całej strony */
+    /* Gwarantuje płynne przewijanie oraz responsywność na każdym smartfonie */
     html, body {
         background-color: #000000;
         color: #ffffff;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         margin: 0;
         padding: 0;
-        overflow-y: auto !important; 
+        overflow-y: auto !important;
         height: auto !important;
         min-height: 100vh;
         -webkit-overflow-scrolling: touch;
+        box-sizing: border-box;
     }
-
+    
+    /* KLUCZOWA POPRAWKA: Zmniejszono max-width do 92% i dodano padding po bokach */
     .container {
         width: 100%;
-        max-width: 450px;
+        max-width: 420px; 
+        width: 92%;        /* Zabezpiecza margines od krawędzi ekranu telefonu */
         box-sizing: border-box;
-        padding: 16px;
+        padding: 16px 8px; /* Bezpieczna przestrzeń wewnątrz */
         margin: 0 auto;
-        padding-bottom: 120px; /* Margines na dole zabezpiecza widoczność ostatniej listy */
+        padding-bottom: 140px;
+    }
+    
+    /* Wymuszenie proporcjonalnego dopasowywania wszystkich dzieci w kontenerze */
+    .container * {
+        box-sizing: border-box;
+    }
+    
+    /* Dodatkowa poprawka suwaka, aby nie uciekał na boki */
+    .range-slider {
+        width: 100%;
+        max-width: 100%;
+        margin: 12px 0 20px 0;
+        -webkit-appearance: none;
+        background: #333;
+        height: 4px;
+        border-radius: 2px;
     }
 
     /* --- STYLIZACJA INTERFEJSU KALKULATORA --- */
