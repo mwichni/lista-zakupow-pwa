@@ -11,9 +11,10 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             margin: 0;
             padding: 0;
-            /* Odblokowanie naturalnego przewijania całej strony */
+            /* NAPRAWA PRZEWIJANIA: Odblokowanie naturalnego scrolla Y */
             overflow-y: auto; 
             min-height: 100vh;
+            -webkit-overflow-scrolling: touch;
         }
 
         .container {
@@ -22,8 +23,7 @@
             box-sizing: border-box;
             padding: 16px;
             margin: 0 auto;
-            /* Dodatkowy margines na dole, aby ostatnia lista nie chowała się pod nawigację telefonu */
-            padding-bottom: 80px; 
+            padding-bottom: 120px; /* Margines na dole zapobiega ucinaniu list przez pasek systemu */
         }
 
         /* --- STYLIZACJA INTERFEJSU KALKULATORA --- */
@@ -32,7 +32,7 @@
             border: 1px solid #222222;
             border-radius: 12px;
             padding: 12px;
-            margin-bottom: 14px;
+            margin-bottom: 18px;
             box-sizing: border-box;
             width: 100%;
         }
@@ -80,7 +80,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            margin-bottom: 8px;
+            margin-bottom: 12px;
         }
 
         .input-inline-wrap label {
@@ -111,7 +111,7 @@
         }
 
         .ingredients-grid li {
-            padding: 4px 0;
+            padding: 6px 0;
             border-bottom: 1px solid #1a1a1a;
             color: #cccccc;
             font-size: 0.85rem;
@@ -140,11 +140,11 @@
             margin-top: 1px;
         }
 
-        /* --- STYLIZACJA POZOSTAŁYCH ELEMENTÓW UI --- */
+        /* --- STYLIZACJA SYSTEMU LIST (SPÓJNA Z RENDEREREM W APP.JS) --- */
         .app-title {
             text-align: center;
             font-size: 1.6rem;
-            margin: 16px 0 4px 0;
+            margin: 10px 0 4px 0;
             font-weight: bold;
             display: flex;
             align-items: center;
@@ -161,15 +161,6 @@
             border-radius: 2px;
         }
 
-        .range-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            background: #007bff;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            cursor: pointer;
-        }
-
         .section-subtitle {
             text-align: center;
             color: #888888;
@@ -180,7 +171,7 @@
         .list-creator {
             display: flex;
             gap: 8px;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
         }
 
         .input-main {
@@ -204,52 +195,32 @@
             font-size: 0.9rem;
         }
 
-        /* KLIKALNY KAFELEK LISTY (Zmieniony na interaktywny kontener Flex) */
-        .list-item-card {
+        /* Klasy CSS używane przez skrypty renderujące do wstrzykiwania bazy danych */
+        .lista-item {
             background: #111;
             border: 1px solid #222;
+            padding: 14px;
             border-radius: 8px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            overflow: hidden;
-        }
-
-        /* Obszar tekstu działający jak pełnoprawny przycisk linku */
-        .list-click-area {
-            flex: 1;
-            padding: 12px;
-            text-align: left;
-            background: transparent;
-            border: none;
-            color: #ffffff;
             cursor: pointer;
-            display: block;
-            text-decoration: none;
         }
 
-        .list-click-area:active {
+        .lista-item:active {
             background-color: #1a1a1a;
-        }
-
-        .list-info-meta {
-            font-size: 0.7rem;
-            color: #555;
-            margin-top: 2px;
         }
 
         .btn-delete {
             background-color: #dc3545;
             color: white;
             border: none;
-            padding: 6px 12px;
+            padding: 8px 14px;
             border-radius: 6px;
             font-weight: bold;
             cursor: pointer;
             font-size: 0.85rem;
-            margin-right: 12px; /* Odstęp od prawej krawędzi */
-            z-index: 5;
         }
     </style>
 </head>
@@ -257,7 +228,7 @@
 
     <div class="container">
 
-        <!-- KALKULATOR PRZYPRAW -->
+        <!-- KOMPONENT KALKULATORA PRZYPRAW -->
         <div id="calc-container" class="calc-box">
             <div class="calc-header-row" id="calc-header">
                 <div class="calc-title-area">
@@ -274,52 +245,37 @@
                 </div>
                 
                 <ul id="lista-przypraw" class="ingredients-grid">
-                    <!-- Wygenerowane dynamicznie przez JS -->
+                    <!-- Wartości kuchenne wyliczane przez JS -->
                 </ul>
             </div>
         </div>
 
-        <!-- SEKZCJA LOGIKI LIST ZAKUPOWYCH -->
+        <!-- SEKCJA INTEGRACJI PWA - EMULACJA WIDOKU PANELU GŁÓWNEGO -->
         <h2 class="app-title">📋 Moje Listy</h2>
-        
         <input type="range" class="range-slider" min="0" max="100" value="45">
-        
         <div class="section-subtitle">Wybierz listę lub stwórz nową</div>
 
         <div class="list-creator">
-            <input type="text" placeholder="Nazwa nowej listy..." class="input-main">
-            <button class="btn-create">Stwórz</button>
+            <input type="text" id="nowa-lista-nazwa" placeholder="Nazwa nowej listy..." class="input-main">
+            <button id="przycisk-stworz" class="btn-create">Stwórz</button>
         </div>
 
-        <!-- Poprawione kafelki list - teraz lewa strona to w pełni klikalny odnośnik -->
-        <div class="list-item-card">
-            <a href="#id-listy-zakupow" class="list-click-area">
-                <div style="font-weight: bold; font-size: 0.95rem;">Lista zakupów</div>
-                <div class="list-info-meta">Utworzono: 29.11.2026 21:35</div>
-            </a>
-            <button class="btn-delete">Usuń</button>
-        </div>
-
-        <div class="list-item-card">
-            <a href="#id-listy-test" class="list-click-area">
-                <div style="font-weight: bold; font-size: 0.95rem;">Test</div>
-                <div class="list-info-meta">Utworzono: 30.11.2026 18:44</div>
-            </a>
-            <button class="btn-delete">Usuń</button>
-        </div>
+        <!-- DYNAMICZNY KONTENER: Tutaj public/app.js automatycznie wyrenderuje klikalne listy -->
+        <div id="kontener-list"></div>
 
     </div>
-    <!-- LOGIKA KALKULATORA KUCHENNEGO ORAZ INTERFEJSU ZWIJANIA -->
+
+    <!-- SKRYPT LOGICZNY: OBLUGUJE KALKULATOR ORAZ ZWIJANIE PANELU -->
     <script>
         (function() {
             const proporcjeMielone = [
-                { nazwa: "Płatki / bułka", iloscNaKg: 100, jednostka: "g" },
-                { nazwa: "Mleko", iloscNaKg: 100, jednostka: "g" },
-                { nazwa: "Cebula", iloscNaKg: 200, jednostka: "g" },
-                { nazwa: "G. muszkatoł.", iloscNaKg: 2.4, jednostka: "g" },
-                { nazwa: "Pieprz czarny", iloscNaKg: 4.8, jednostka: "g" },
-                { nazwa: "Pieprz biały", iloscNaKg: 3.6, jednostka: "g" },
-                { nazwa: "Pieprz ziołowy", iloscNaKg: 4.8, jednostka: "g" }
+                { nazwa: "Płatki / bułka", iloscNaKg: 100 },
+                { nazwa: "Mleko", iloscNaKg: 100 },
+                { nazwa: "Cebula", iloscNaKg: 200 },
+                { nazwa: "G. muszkatoł.", iloscNaKg: 2.4 },
+                { nazwa: "Pieprz czarny", iloscNaKg: 4.8 },
+                { nazwa: "Pieprz biały", iloscNaKg: 3.6 },
+                { nazwa: "Pieprz ziołowy", iloscNaKg: 4.8 }
             ];
             
             const calcContainer = document.getElementById('calc-container');
@@ -330,7 +286,7 @@
             
             if (!inputWaga || !listaHtml || !calcContainer || !calcHeader || !calcArrow) return;
             
-            // --- STAN ZWIJANIA (PERSYSTENCJA W LOCALSTORAGE) ---
+            // --- ZAPAMIĘTYWANIE STANU ZWIJANIA (LOCAL STORAGE) ---
             const isCollapsed = localStorage.getItem('mieloneCalcCollapsed') === 'true';
             if (isCollapsed) {
                 calcContainer.classList.add('collapsed');
@@ -339,18 +295,12 @@
             
             calcHeader.addEventListener('click', () => {
                 const willCollapse = !calcContainer.classList.contains('collapsed');
-                
-                if (willCollapse) {
-                    calcContainer.classList.add('collapsed');
-                    calcArrow.textContent = '▶';
-                } else {
-                    calcContainer.classList.remove('collapsed');
-                    calcArrow.textContent = '▼';
-                }
+                calcContainer.classList.toggle('collapsed', willCollapse);
+                calcArrow.textContent = willCollapse ? '▶' : '▼';
                 localStorage.setItem('mieloneCalcCollapsed', willCollapse);
             });
             
-            // --- DYNAMICZNY KALKULATOR MATEMATYCZNY ---
+            // --- FUNKCJA MATEMATYCZNA KALKULATORA ---
             function przelicziWyswietl() {
                 const waga = parseFloat(inputWaga.value) || 0;
                 const przelicznik = waga / 1000;
@@ -366,6 +316,7 @@
                     listaHtml.appendChild(li);
                 });
                 
+                // Wyliczanie proporcji soli łączonej (16g baza mięsna + 3.2g dodatki do płatków i cebuli)
                 const solMieso = 16 * przelicznik;
                 const solDodatki = 3.2 * przelicznik;
                 let solRazem = (solMieso + solDodatki).toFixed(1);
@@ -384,16 +335,11 @@
             
             inputWaga.addEventListener('input', przelicziWyswietl);
             przelicziWyswietl();
-            
-            // Przykładowe podpięcie zdarzenia kliknięcia w kafelki list dla testu funkcjonalności
-            document.querySelectorAll('.list-click-area').forEach(link => {
-                link.addEventListener('click', (e) => {
-                    // Tutaj Twoja aplikacja wykonuje przekierowanie do konkretnego widoku listy
-                    console.log("Otwieranie listy:", link.getAttribute('href'));
-                });
-            });
         })();
     </script>
+    
+    <!-- Pobranie i aktywacja Twojego poprawnego pliku logicznego aplikacji -->
+    <script src="public/app.js"></script>
     </body>
     
     </html>
