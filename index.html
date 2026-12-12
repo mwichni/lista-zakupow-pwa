@@ -2,24 +2,28 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Lista Zakupów PWA</title>
     <style>
-        body {
+        html, body {
             background-color: #000000;
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             margin: 0;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            padding: 0;
+            /* Odblokowanie naturalnego przewijania całej strony */
+            overflow-y: auto; 
+            min-height: 100vh;
         }
 
         .container {
             width: 100%;
             max-width: 450px;
             box-sizing: border-box;
+            padding: 16px;
+            margin: 0 auto;
+            /* Dodatkowy margines na dole, aby ostatnia lista nie chowała się pod nawigację telefonu */
+            padding-bottom: 80px; 
         }
 
         /* --- STYLIZACJA INTERFEJSU KALKULATORA --- */
@@ -68,7 +72,6 @@
             overflow: hidden;
         }
 
-        /* Klasa sterująca ukrywaniem zawartości */
         .calc-box.collapsed .calc-content {
             display: none;
         }
@@ -141,7 +144,7 @@
         .app-title {
             text-align: center;
             font-size: 1.6rem;
-            margin: 10px 0 4px 0;
+            margin: 16px 0 4px 0;
             font-weight: bold;
             display: flex;
             align-items: center;
@@ -201,15 +204,33 @@
             font-size: 0.9rem;
         }
 
+        /* KLIKALNY KAFELEK LISTY (Zmieniony na interaktywny kontener Flex) */
         .list-item-card {
             background: #111;
             border: 1px solid #222;
-            padding: 12px;
             border-radius: 8px;
             margin-bottom: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            overflow: hidden;
+        }
+
+        /* Obszar tekstu działający jak pełnoprawny przycisk linku */
+        .list-click-area {
+            flex: 1;
+            padding: 12px;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            display: block;
+            text-decoration: none;
+        }
+
+        .list-click-area:active {
+            background-color: #1a1a1a;
         }
 
         .list-info-meta {
@@ -227,6 +248,8 @@
             font-weight: bold;
             cursor: pointer;
             font-size: 0.85rem;
+            margin-right: 12px; /* Odstęp od prawej krawędzi */
+            z-index: 5;
         }
     </style>
 </head>
@@ -256,7 +279,7 @@
             </div>
         </div>
 
-        <!-- REZSZTA TWOJEJ APLIKACJI -->
+        <!-- SEKZCJA LOGIKI LIST ZAKUPOWYCH -->
         <h2 class="app-title">📋 Moje Listy</h2>
         
         <input type="range" class="range-slider" min="0" max="100" value="45">
@@ -268,19 +291,20 @@
             <button class="btn-create">Stwórz</button>
         </div>
 
+        <!-- Poprawione kafelki list - teraz lewa strona to w pełni klikalny odnośnik -->
         <div class="list-item-card">
-            <div>
+            <a href="#id-listy-zakupow" class="list-click-area">
                 <div style="font-weight: bold; font-size: 0.95rem;">Lista zakupów</div>
                 <div class="list-info-meta">Utworzono: 29.11.2026 21:35</div>
-            </div>
+            </a>
             <button class="btn-delete">Usuń</button>
         </div>
 
         <div class="list-item-card">
-            <div>
+            <a href="#id-listy-test" class="list-click-area">
                 <div style="font-weight: bold; font-size: 0.95rem;">Test</div>
                 <div class="list-info-meta">Utworzono: 30.11.2026 18:44</div>
-            </div>
+            </a>
             <button class="btn-delete">Usuń</button>
         </div>
 
@@ -288,7 +312,6 @@
     <!-- LOGIKA KALKULATORA KUCHENNEGO ORAZ INTERFEJSU ZWIJANIA -->
     <script>
         (function() {
-            // Skorygowane wagi na 1kg mięsa z pierwszego wiersza danych tabeli
             const proporcjeMielone = [
                 { nazwa: "Płatki / bułka", iloscNaKg: 100, jednostka: "g" },
                 { nazwa: "Mleko", iloscNaKg: 100, jednostka: "g" },
@@ -334,7 +357,6 @@
                 
                 listaHtml.innerHTML = '';
                 
-                // Przeliczanie składników z dokładnością do 1 miejsca po przecinku
                 proporcjeMielone.forEach(item => {
                     let ilosc = (item.iloscNaKg * przelicznik).toFixed(1);
                     if (ilosc.endsWith('.0')) ilosc = parseInt(ilosc);
@@ -344,7 +366,6 @@
                     listaHtml.appendChild(li);
                 });
                 
-                // Precyzyjna kalkulacja soli na podstawie wiersza danych (16g + 3.2g = 19.2g na 1kg)
                 const solMieso = 16 * przelicznik;
                 const solDodatki = 3.2 * przelicznik;
                 let solRazem = (solMieso + solDodatki).toFixed(1);
@@ -363,6 +384,14 @@
             
             inputWaga.addEventListener('input', przelicziWyswietl);
             przelicziWyswietl();
+            
+            // Przykładowe podpięcie zdarzenia kliknięcia w kafelki list dla testu funkcjonalności
+            document.querySelectorAll('.list-click-area').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    // Tutaj Twoja aplikacja wykonuje przekierowanie do konkretnego widoku listy
+                    console.log("Otwieranie listy:", link.getAttribute('href'));
+                });
+            });
         })();
     </script>
     </body>
