@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Lista Zakupów PWA</title>
     <style>
-        /* NAPRAWA PRZEWIJANIA: Pełne odblokowanie natywnego scrollowania pionowego */
+        /* NAPRAWA SCROLLOWANIA: Pełna elastyczność bez blokowania wysokości ekranu */
         html, body {
             background-color: #000000;
             color: #ffffff;
@@ -24,7 +24,7 @@
             box-sizing: border-box;
             padding: 16px;
             margin: 0 auto;
-            padding-bottom: 120px; /* Przestrzeń zabezpieczająca przed paskiem systemowym */
+            padding-bottom: 120px;
         }
 
         /* --- STYLIZACJA INTERFEJSU KALKULATORA --- */
@@ -141,7 +141,7 @@
             margin-top: 1px;
         }
 
-        /* --- STYLIZACJA SYSTEMU LIST ZAKUPOWYCH --- */
+        /* --- STYLIZACJA PANELU MOJE LISTY --- */
         .app-title {
             text-align: center;
             font-size: 1.6rem;
@@ -196,22 +196,16 @@
             font-size: 0.9rem;
         }
 
-        /* Każdy kafelek rozbito wewnętrznie – kliknięcie w tekst wymusi bezpieczne otwarcie */
         .lista-item {
             background: #111;
             border: 1px solid #222;
+            padding: 14px;
             border-radius: 8px;
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             cursor: pointer;
-            padding: 0;
-        }
-
-        .lista-click-trigger {
-            flex: 1;
-            padding: 14px;
         }
 
         .lista-item:active {
@@ -227,7 +221,6 @@
             font-weight: bold;
             cursor: pointer;
             font-size: 0.85rem;
-            margin-right: 14px;
         }
     </style>
 </head>
@@ -255,7 +248,7 @@
             </div>
         </div>
 
-        <!-- PANEL INWENTARZA STRONY -->
+        <!-- PANEL MOJE LISTY -->
         <h2 class="app-title">📋 Moje Listy</h2>
         <input type="range" class="range-slider" min="0" max="100" value="45">
         <div class="section-subtitle">Wybierz listę lub stwórz nową</div>
@@ -265,10 +258,10 @@
             <button id="przycisk-stworz" class="btn-create">Stwórz</button>
         </div>
 
-        <!-- RESTRUKTURYZACJA: Bezpośrednie wywołanie zdarzeń nawigacyjnych (onclick) na wypadek blokad ze strony Firebase -->
+        <!-- STATYCZNE KAFELKI ODZYSKANE Z ORYGINALNEGO PROJEKTU -->
         <div id="listy-kontener">
             <div class="lista-item">
-                <div class="lista-click-trigger" onclick="if(typeof otworzListe === 'function') { otworzListe(0); } else if(typeof przekieruj === 'function') { przekieruj('lista-zakupow'); } else { window.location.hash = '#lista-zakupow'; }">
+                <div>
                     <div style="font-weight: bold; font-size: 0.95rem;">Lista zakupów</div>
                     <div style="font-size: 0.7rem; color: #555; margin-top: 2px;">Utworzono: 29.11.2026 21:35</div>
                 </div>
@@ -276,7 +269,7 @@
             </div>
 
             <div class="lista-item">
-                <div class="lista-click-trigger" onclick="if(typeof otworzListe === 'function') { otworzListe(1); } else if(typeof przekieruj === 'function') { przekieruj('test'); } else { window.location.hash = '#test'; }">
+                <div>
                     <div style="font-weight: bold; font-size: 0.95rem;">Test</div>
                     <div style="font-size: 0.7rem; color: #555; margin-top: 2px;">Utworzono: 30.11.2026 18:44</div>
                 </div>
@@ -352,7 +345,7 @@
         })();
     </script>
     
-    <!-- Dołączenie Twojego oryginalnego pliku logiki aplikacji Firebase -->
+    <!-- DOŁĄCZENIE ZEWNĘTRZNEGO PLIKU SKRYPTÓW PO ZABEZPIECZENIU DRZEWA DOM -->
     <script src="public/app.js"></script>
     </body>
     
