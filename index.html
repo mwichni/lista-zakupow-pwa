@@ -269,6 +269,38 @@
             }
             li { box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
         }
+        /* WYMUSZENIE MARGINESÓW I RESPONSYWNOŚCI NA TWOICH ORYGINALNYCH EKRANACH */
+    #lista-glowna, #widok-listy, #widok-ustawien {
+        width: 92% !important;         /* Zamiast sztywnego 100% lub vw - daje bezpieczny odstęp od ramek */
+        max-width: 420px !important;   /* Maksymalna szerokość na większe ekrany */
+        margin: 0 auto !important;     /* Idealne wyśrodkowanie na ekranie smartfona */
+        box-sizing: border-box !important;
+        padding-bottom: 140px !important; /* Gwarantuje, że pasek nawigacji telefonu nie zasłoni zębatki i lupki */
+    }
+    
+    /* Zabezpieczenie, aby elementy wewnątrz ekranów nie rozpychały strony */
+    #lista-glowna *, #widok-listy *, #widok-ustawien * {
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+    }
+    
+    /* POPRAWKA DLA ELEMENTÓW FIXED (ZĘBATKA / LUPKA NA DOLE EKRANU) */
+    /* Jeśli Twoje ikony na dole używają klas pozycjonowania, podnieśmy je lekko do góry, aby pasek przeglądarki ich nie ciął */
+    .ustawienia-icon, .search-icon, #przycisk-ustawienia, #przycisk-szukaj {
+        bottom: 24px !important; /* Wyciąga ikony wyżej nad dolny pasek systemu Android/iOS */
+        right: 20px !important;
+    }
+    /* Naprawa elastyczności pól kreatora */
+    #lista-glowna div[style*="display: flex"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    
+    #nowa-lista-nazwa {
+        min-width: 0 !important;
+        /* Pozwala inputowi zmniejszyć się na wąskich ekranach */
+    }
     </style>
     <!-- Narzędzie deweloperskie eruda zostaje tak jak miałeś -->
     <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
