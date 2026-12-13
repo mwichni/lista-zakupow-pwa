@@ -30,7 +30,24 @@
         .container * {
             box-sizing: border-box !important;
         }
-
+        #lists-container li, .lista-item {
+            background: #111111;
+            border: 1px solid #222222;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+    
+        /* Oddzielenie daty od tytułu listy i formatowanie tekstu */
+        #lists-container li div, .lista-item div {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
         /* --- STYLIZACJA INTERFEJSU KALKULATORA --- */
         .calc-box {
             background-color: #111111;
