@@ -2,11 +2,10 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <!-- Odblokowanie natywnego gestu powiększania za pomocą uszczypnięcia ekranu -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista Zakupów PWA</title>
     <style>
-        /* ODBLOKOWANIE PRZEWIJANIA: Pełna mobilna elastyczność w pionie */
+        /* NAPRAWA SCROLLOWANIA I SKALOWANIA INTERFEJSU */
         html, body {
             background-color: #000000;
             color: #ffffff;
@@ -20,7 +19,6 @@
             box-sizing: border-box;
         }
 
-        /* GŁÓWNY KONTENER: width 92% zapewnia równe i estetyczne marginesy od krawędzi telefonu */
         .container {
             width: 92% !important;
             max-width: 440px; 
@@ -33,7 +31,7 @@
             box-sizing: border-box !important;
         }
 
-        /* --- STYLIZACJA ZAMKNIĘTEGO KALKULATORA PRZYPRAW --- */
+        /* --- STYLIZACJA INTERFEJSU KALKULATORA --- */
         .calc-box {
             background-color: #111111;
             border: 1px solid #222222;
@@ -103,7 +101,6 @@
             text-align: center;
         }
 
-        /* Siatka składników */
         .ingredients-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -143,82 +140,7 @@
             margin-top: 1px;
         }
 
-        /* --- STYLIZACJA ELEMENTÓW STRONY GŁÓWNEJ I LISTY --- */
-        .app-title {
-            text-align: center;
-            font-size: 1.6rem;
-            margin: 10px 0 12px 0;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .section-subtitle {
-            text-align: center;
-            color: #888888;
-            font-size: 0.85rem;
-            margin-bottom: 14px;
-        }
-
-        .list-creator {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 20px;
-            width: 100%;
-        }
-
-        .input-main {
-            flex: 1;
-            min-width: 0; /* Zabezpiecza elastyczność pola tekstowego */
-            padding: 12px;
-            background: #111;
-            border: 1px solid #222;
-            border-radius: 8px;
-            color: white;
-            font-size: 0.95rem;
-        }
-
-        .btn-create {
-            background-color: #28a745;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.95rem;
-        }
-
-        .lista-item {
-            background: #111;
-            border: 1px solid #222;
-            padding: 14px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-        }
-
-        .lista-item:active {
-            background-color: #1a1a1a;
-        }
-
-        .btn-delete {
-            background-color: #dc3545;
-            color: white;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.85rem;
-        }
-
-        /* --- BEZPIECZNE PRZEŁĄCZANIE EKRANÓW (WYMAGANE PRZEZ FIREBASE) --- */
+        /* --- WYMUSZENIE BEZPIECZNEGO UKRYWANIA DLA FIREBASE --- */
         [style*="display: none"] {
             display: none !important;
         }
@@ -228,7 +150,7 @@
 
     <div class="container">
 
-        <!-- NOWA FUNKCJA: KALKULATOR PRZYPRAW DO MIELONYCH -->
+        <!-- ODSEPAROWANY MODUŁ KALKULATORA PRZYPRAW -->
         <div id="calc-container" class="calc-box">
             <div class="calc-header-row" id="calc-header">
                 <div class="calc-title-area">
@@ -244,45 +166,44 @@
                     <label style="color: #888888; font-size: 0.8rem;">g</label>
                 </div>
                 
-                <ul id="lista-przypraw" class="ingredients-grid">
-                    <!-- Wyliczane matematycznie za pomocą skryptu -->
-                </ul>
+                <ul id="lista-przypraw" class="ingredients-grid"></ul>
             </div>
         </div>
 
-        <!-- ORYGINALNY EKRAN GŁÓWNY APLIKACJI -->
-        <div id="ekran-glowny">
-            <h2 class="app-title">📋 Moje Listy</h2>
-            <div class="section-subtitle">Wybierz listę lub stwórz nową</div>
 
-            <div class="list-creator">
-                <input type="text" id="nowa-lista-nazwa" placeholder="Nazwa nowej listy..." class="input-main">
-                <button id="przycisk-stworz" class="btn-create">Stwórz</button>
+                <!-- PRZYWRÓCONY ID EKRANU GŁÓWNEGO (ZGODNY Z TWOIM FIREBASE JS) -->
+        <div id="main-screen">
+            <h2 style="text-align: center; margin: 10px 0;">📋 Moje Listy</h2>
+            <p style="text-align: center; color: #888888; font-size: 0.85rem;">Wybierz listę lub stwórz nową</p>
+
+            <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+                <input type="text" id="new-list-name" placeholder="Nazwa nowej listy..." style="flex: 1; padding: 12px; background: #111; border: 1px solid #222; border-radius: 8px; color: white;">
+                <button id="create-list-btn" style="background-color: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">Stwórz</button>
             </div>
 
-            <!-- Kontener, w którym skrypt Firebase automatycznie ładuje listy -->
-            <div id="listy-kontener"></div>
+            <!-- Kontener na dynamiczne kafelki -->
+            <div id="lists-container"></div>
         </div>
-        <!-- ORYGINALNY WIDOK DETALI WYBRANEJ LISTY -->
-        <div id="ekran-listy" style="display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; width: 100%;">
-                <button id="btn-powrot" class="btn-delete" style="background-color: #333; margin: 0;">⬅ Menu</button>
-                <button id="btn-udostepnij" class="btn-create" style="background-color: #007bff; margin: 0;">🔗 Udostępnij</button>
+
+        <!-- PRZYWRÓCONY ID EKRANU SZCZEGÓŁÓW (ZGODNY Z TWOIM FIREBASE JS) -->
+        <div id="list-screen" style="display: none;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
+                <button id="back-btn" style="background-color: #333; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer;">⬅ Menu</button>
+                <button id="share-btn" style="background-color: #007bff; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer;">🔗 Udostępnij</button>
             </div>
             
-            <h2 id="tytul-listy" class="app-title" style="text-align: left; margin-bottom: 20px;">🛒 Nazwa Listy</h2>
+            <h2 id="list-title" style="margin-bottom: 20px;">🛒 Nazwa Listy</h2>
             
-            <!-- Formularz dodawania pojedynczego przedmiotu do listy -->
-            <div class="list-creator">
-                <input type="text" id="nowy-produkt-nazwa" placeholder="Dodaj produkt do listy..." class="input-main">
-                <button id="przycisk-dodaj-produkt" class="btn-create">Dodaj</button>
+            <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+                <input type="text" id="new-item-name" placeholder="Dodaj produkt..." style="flex: 1; padding: 12px; background: #111; border: 1px solid #222; border-radius: 8px; color: white;">
+                <button id="add-item-btn" style="background-color: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">Dodaj</button>
             </div>
 
-            <!-- Kontener wstrzykiwania produktów z podziałem na kategorie bazy danych -->
-            <div id="skladniki-listy"></div>
+            <div id="items-container"></div>
         </div>
 
-    </div> <!-- Koniec kontenera .container -->
+    </div> <!-- Koniec .container -->
+
     <!-- LOGIKA KALKULATORA KUCHENNEGO ORAZ INTERFEJSU ZWIJANIA -->
     <script>
         (function() {
