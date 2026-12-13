@@ -2,416 +2,357 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <!-- Usunięto blokadę skalowania użytkownika, aby pozwolić na uszczypnięcie ekranu (Pinch-to-Zoom) -->
+    <!-- Odblokowanie natywnego gestu powiększania za pomocą uszczypnięcia ekranu -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Listy zakupów</title>
-    <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#4CAF50">
+    <title>Lista Zakupów PWA</title>
     <style>
-    /* ROZWIĄZANIE PROBLEMU PRZEWIJANIA: Pełne odblokowanie natywnego scrollowania całej strony */
-    /* Gwarantuje płynne przewijanie oraz responsywność na każdym smartfonie */
-    /* CAŁKOWITA REFORMACJA SKALOWANIA: Usuwamy wszelkie sztywne blokady */
-    /* POPRAWKA PRZEŁĄCZANIA EKRANÓW: Usuwamy stąd display: flex !important */
-    /* NOWE, BEZPIECZNE PODŁOŻE DLA CAŁEJ APLIKACJI */
-    html, body {
-        background-color: #000000;
-        color: #ffffff;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        margin: 0;
-        padding: 0;
-        overflow-y: auto !important; 
-        height: auto !important;
-        min-height: 100vh;
-        -webkit-overflow-scrolling: touch;
-        box-sizing: border-box;
-    }
-    
-    /* KONTENER: Centruje i daje boczny margines 92%, nie wtrąca się w display: none */
-    .container {
-        width: 92% !important;
-        max-width: 440px; 
-        margin: 0 auto !important;
-        padding: 16px 0 140px 0;
-        box-sizing: border-box;
-    }
-    
-    /* Wymuszenie poprawnego liczenia szerokości bez rozpychania ekranu */
-    .container * {
-        box-sizing: border-box !important;
-    }
-    
-    /* --- ABSOLUTNY FIX PRZEŁĄCZANIA WIDOKÓW --- */
-    /* Te reguły gwarantują, że jeśli Twój JS nada jakiemukolwiek widokowi styl ukrycia, 
-       przeglądarka bezwzględnie go schowa, naprawiając dublowanie ekranów */
-    [style*="display: none"], 
-    .hidden,
-    #ekran-glowny[style*="display: none"], 
-    #ekran-listy[style*="display: none"],
-    #lista-glowna[style*="display: none"], 
-    #widok-listy[style*="display: none"] {
-        display: none !important;
-    }
-    
-    /* Elastyczne układanie elementów tylko w widocznych kontenerach */
-    #ekran-glowny, #ekran-listy, #lista-glowna, #widok-listy {
-        width: 100% !important;
-        box-sizing: border-box;
-    }
-
-    
-    /* Korekta suwaka – zabezpieczenie przed rozpychaniem krawędzi ekranu */
-    .range-slider {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 14px 0 22px 0;
-        -webkit-appearance: none;
-        background: #333;
-        height: 4px;
-        border-radius: 2px;
-    }
-    
-    /* Korekta kreatora nowych list (pole + przycisk Stwórz) */
-    .list-creator {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 20px;
-        width: 100% !important;
-    }
-    
-    .input-main {
-        flex: 1;
-        min-width: 0; /* Kluczowe: zapobiega ignorowaniu elastyczności w układach flex */
-        padding: 10px;
-        background: #111;
-        border: 1px solid #222;
-        border-radius: 6px;
-        color: white;
-        font-size: 0.9rem;
-    }
-
-    /* --- STYLIZACJA INTERFEJSU KALKULATORA --- */
-    .calc-box {
-        background-color: #111111;
-        border: 1px solid #222222;
-        border-radius: 12px;
-        padding: 12px;
-        margin-bottom: 18px;
-        box-sizing: border-box;
-        width: 100%;
-    }
-
-    .calc-header-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-bottom: 4px;
-        cursor: pointer;
-        user-select: none;
-    }
-
-    .calc-title-area {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .calc-title {
-        margin: 0;
-        font-size: 1rem;
-        font-weight: 700;
-        color: #ffffff;
-    }
-
-    .calc-toggle-icon {
-        font-size: 0.8rem;
-        color: #888888;
-        transition: transform 0.2s ease;
-    }
-
-    .calc-content {
-        border-top: 1px solid #222222;
-        margin-top: 8px;
-        padding-top: 8px;
-        overflow: hidden;
-    }
-
-    .calc-box.collapsed .calc-content {
-        display: none;
-    }
-
-    .input-inline-wrap {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-bottom: 12px;
-    }
-
-    .input-inline-wrap label {
-        color: #888888;
-        font-size: 0.8rem;
-    }
-
-    .calc-input {
-        padding: 6px 8px;
-        width: 80px;
-        border: 1px solid #333333;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        box-sizing: border-box;
-        background-color: #222222;
-        color: #ffffff;
-        font-weight: bold;
-        text-align: center;
-    }
-
-    .ingredients-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 4px 16px;
-        list-style-type: none;
-        padding-left: 0;
-        margin: 0;
-    }
-
-    .ingredients-grid li {
-        padding: 6px 0;
-        border-bottom: 1px solid #1a1a1a;
-        color: #cccccc;
-        font-size: 0.85rem;
-        display: flex;
-        justify-content: space-between;
-    }
-
-    .salt-box-full {
-        grid-column: span 2;
-        margin-top: 4px;
-        padding-top: 6px;
-        border-top: 1px dashed #333333;
-    }
-
-    .salt-main-row {
-        display: flex;
-        justify-content: space-between;
-        font-weight: bold;
-        color: #ffffff;
-        font-size: 0.9rem;
-    }
-
-    .salt-details {
-        font-size: 0.75rem;
-        color: #666666;
-        margin-top: 1px;
-    }
-
-        :root {
-        --bg-color: #f9f9f9;
-        --card-bg: #ffffff;
-        --text-color: #333333;
-        --subtitle-color: #666666;
-        --input-border: #cccccc;
-        --separator-color: #dddddd;
-        --base-size: 16px; /* Nowa zmienna bazowa */
-    }
-    
-    body { 
-        font-family: Arial, sans-serif; 
-        max-width: 500px; 
-        margin: 0 auto; 
-        padding: 20px; 
-        background: var(--bg-color); 
-        color: var(--text-color); 
-        transition: background 0.3s, color 0.3s; 
-        font-size: var(--base-size); /* Body reaguje na suwak */
-    }
-
-        h1 { text-align: center; margin-bottom: 5px; font-size: 2em; } /* 2 razy większe od bazy */
-        .subtitle { text-align: center; color: var(--subtitle-color); font-size: 14px; margin-bottom: 20px; }
-        .screen { display: none; }
-        .active { display: block; }
-        .flex-form { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        input, select { flex: 1; min-width: 150px; padding: 0.7em; font-size: 1em; border: 1px solid var(--input-border); border-radius: 6px; background: var(--card-bg); color: var(--text-color); }
-        button { padding: 0.7em 1.1em; font-size: 1em; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        button.secondary { background: #666; margin-bottom: 15px; padding: 0.7em 1.1em; font-size: 1em; }
-        button.share-btn { 
-        background-color: #2196F3 !important; 
-        color: #ffffff !important; 
-        padding: 0.7em 1.1em; font-size: 1em; 
-        margin-bottom: 15px; 
-        margin-left: 10px; 
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-        font-weight: bold;
-        display: inline-flex !important;
+        /* ODBLOKOWANIE PRZEWIJANIA: Pełna mobilna elastyczność w pionie */
+        html, body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-y: auto !important; 
+            height: auto !important;
+            min-height: 100vh;
+            -webkit-overflow-scrolling: touch;
+            box-sizing: border-box;
         }
 
-        ul { list-style: none; padding: 0; }
-        li { background: var(--card-bg); padding: 0.9em; margin-bottom: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: pointer; font-size: 1em; }
-
-        .list-info, .item-info { display: flex; flex-direction: column; gap: 2px; }
-        .list-date, .item-date { font-size: 0.75em; color: var(--subtitle-color); }
-        .item-text { font-size: 1em; transition: all 0.2s; font-weight: 500; } 
-        .completed { text-decoration: line-through !important; color: #888888; opacity: 0.5; }
-        .delete-btn { background: #f44336; padding: 0.4em 0.8em; font-size: 0.9em; color: white; border: none; border-radius: 4px; cursor: pointer; }
-
-        /* Nagłówki kategorii produktowych */
-        .category-header {
-        font-size: 0.8em;
-        font-weight: bold;
-        color: #4CAF50;
-        text-transform: uppercase;
-        margin: 15px 0 5px 2px;
-        letter-spacing: 0.05em;
+        /* GŁÓWNY KONTENER: width 92% zapewnia równe i estetyczne marginesy od krawędzi telefonu */
+        .container {
+            width: 92% !important;
+            max-width: 440px; 
+            margin: 0 auto !important;
+            padding: 16px 0 140px 0;
+            box-sizing: border-box;
         }
 
-        /* Linia oddzielająca kupione produkty od reszty */
-        .completed-section-header {
-        font-size: 0.75em;
-        font-weight: bold;
-        color: var(--subtitle-color);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-top: 25px;
-        margin-bottom: 8px;
-        padding-left: 2px;
+        .container * {
+            box-sizing: border-box !important;
         }
 
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-color: #121212;
-                --card-bg: #1e1e1e;
-                --text-color: #e0e0e0;
-                --subtitle-color: #a0a0a0;
-                --input-border: #333333;
-                --separator-color: #444444;
-            }
-            li { box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        /* --- STYLIZACJA ZAMKNIĘTEGO KALKULATORA PRZYPRAW --- */
+        .calc-box {
+            background-color: #111111;
+            border: 1px solid #222222;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 18px;
+            box-sizing: border-box;
+            width: 100%;
         }
-        /* WYMUSZENIE MARGINESÓW I RESPONSYWNOŚCI NA TWOICH ORYGINALNYCH EKRANACH */
-    #lista-glowna, #widok-listy, #widok-ustawien {
-        width: 92% !important;         /* Zamiast sztywnego 100% lub vw - daje bezpieczny odstęp od ramek */
-        max-width: 420px !important;   /* Maksymalna szerokość na większe ekrany */
-        margin: 0 auto !important;     /* Idealne wyśrodkowanie na ekranie smartfona */
-        box-sizing: border-box !important;
-        padding-bottom: 140px !important; /* Gwarantuje, że pasek nawigacji telefonu nie zasłoni zębatki i lupki */
-    }
-    
-    /* Zabezpieczenie, aby elementy wewnątrz ekranów nie rozpychały strony */
-    #lista-glowna *, #widok-listy *, #widok-ustawien * {
-        box-sizing: border-box !important;
-        max-width: 100% !important;
-    }
-    
-    /* POPRAWKA DLA ELEMENTÓW FIXED (ZĘBATKA / LUPKA NA DOLE EKRANU) */
-    /* Jeśli Twoje ikony na dole używają klas pozycjonowania, podnieśmy je lekko do góry, aby pasek przeglądarki ich nie ciął */
-    .ustawienia-icon, .search-icon, #przycisk-ustawienia, #przycisk-szukaj {
-        bottom: 24px !important; /* Wyciąga ikony wyżej nad dolny pasek systemu Android/iOS */
-        right: 20px !important;
-    }
-    /* Naprawa elastyczności pól kreatora */
-    #lista-glowna div[style*="display: flex"] {
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-    }
-    
-    #nowa-lista-nazwa {
-        min-width: 0 !important;
-        /* Pozwala inputowi zmniejszyć się na wąskich ekranach */
-    }
-    /* Elastyczny kontener dopasowujący się do zmian wielkości tekstu */
-    .container {
-        width: 92% !important;
-        max-width: 450px;
-        margin: 0 auto !important;
-        padding: 16px 4px 140px 4px;
-        box-sizing: border-box;
-    }
-    
-    /* Zabezpieczenie pływającej ikony Eruda przed uciekaniem w trakcie zoomowania */
-    #eruda-parent, .eruda-container, div[style*="position: fixed"] {
-        max-width: none !important; /* Pozwala konsoli zachować swoje natywne wymiary */
-    }
+
+        .calc-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .calc-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calc-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .calc-toggle-icon {
+            font-size: 0.8rem;
+            color: #888888;
+            transition: transform 0.2s ease;
+        }
+
+        .calc-content {
+            border-top: 1px solid #222222;
+            margin-top: 8px;
+            padding-top: 8px;
+            overflow: hidden;
+        }
+
+        .calc-box.collapsed .calc-content {
+            display: none;
+        }
+
+        .input-inline-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .calc-input {
+            padding: 6px 8px;
+            width: 80px;
+            border: 1px solid #333333;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+            background-color: #222222;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Siatka składników */
+        .ingredients-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 16px;
+            list-style-type: none;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .ingredients-grid li {
+            padding: 6px 0;
+            border-bottom: 1px solid #1a1a1a;
+            color: #cccccc;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .salt-box-full {
+            grid-column: span 2;
+            margin-top: 4px;
+            padding-top: 6px;
+            border-top: 1px dashed #333333;
+        }
+
+        .salt-main-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: #ffffff;
+            font-size: 0.9rem;
+        }
+
+        .salt-details {
+            font-size: 0.75rem;
+            color: #666666;
+            margin-top: 1px;
+        }
+
+        /* --- STYLIZACJA ELEMENTÓW STRONY GŁÓWNEJ I LISTY --- */
+        .app-title {
+            text-align: center;
+            font-size: 1.6rem;
+            margin: 10px 0 12px 0;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #888888;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+        }
+
+        .list-creator {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .input-main {
+            flex: 1;
+            min-width: 0; /* Zabezpiecza elastyczność pola tekstowego */
+            padding: 12px;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .btn-create {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .lista-item {
+            background: #111;
+            border: 1px solid #222;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .lista-item:active {
+            background-color: #1a1a1a;
+        }
+
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* --- BEZPIECZNE PRZEŁĄCZANIE EKRANÓW (WYMAGANE PRZEZ FIREBASE) --- */
+        [style*="display: none"] {
+            display: none !important;
+        }
     </style>
-    <!-- Narzędzie deweloperskie eruda zostaje tak jak miałeś -->
-    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
-    <script>eruda.init();</script>
 </head>
 <body>
-<!-- DYNAMICZNY KOMPONENT KALKULATORA -->
-<!-- INTERFEJS KALKULATORA Z DOPASOWANYM ROZMIAREM FORMULARZY -->
-    <div id="calc-container" class="calc-box" style="background-color: #111111; border: 1px solid #222222; border-radius: 12px; padding: 12px; margin-bottom: 18px; box-sizing: border-box; width: 100%;">
-        <div class="calc-header-row" id="calc-header" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 4px; cursor: pointer; user-select: none;">
-            <div class="calc-title-area" style="display: flex; align-items: center; gap: 8px;">
-                <span class="calc-toggle-icon" id="calc-arrow">▼</span>
-                <h3 class="calc-title" style="margin: 0; font-size: 1rem; font-weight: 700; color: #ffffff;">Kalkulator Przypraw do mielonych</h3>
-            </div>
-        </div>
-        
-        <div class="calc-content">
-            <div class="input-inline-wrap" style="display: flex; align-items: center; gap: 6px; margin-bottom: 12px;">
-                <label for="waga-miesa" style="color: #888888; font-size: 0.8rem;">Mięso:</label>
-                <input type="number" id="waga-miesa" value="1000" min="1" step="50" class="calc-input" style="padding: 6px 8px; width: 80px; border: 1px solid #333333; border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; background-color: #222222; color: #ffffff; font-weight: bold; text-align: center;">
-                <label style="margin-left: -2px; color: #888888; font-size: 0.8rem;">g</label>
+
+    <div class="container">
+
+        <!-- NOWA FUNKCJA: KALKULATOR PRZYPRAW DO MIELONYCH -->
+        <div id="calc-container" class="calc-box">
+            <div class="calc-header-row" id="calc-header">
+                <div class="calc-title-area">
+                    <span class="calc-toggle-icon" id="calc-arrow">▼</span>
+                    <h3 class="calc-title">Przyprawy do mielonych</h3>
+                </div>
             </div>
             
-            <ul id="lista-przypraw" class="ingredients-grid"></ul>
+            <div class="calc-content">
+                <div class="input-inline-wrap">
+                    <label for="waga-miesa" style="color: #888888; font-size: 0.8rem;">Mięso:</label>
+                    <input type="number" id="waga-miesa" value="1000" min="1" step="50" class="calc-input">
+                    <label style="color: #888888; font-size: 0.8rem;">g</label>
+                </div>
+                
+                <ul id="lista-przypraw" class="ingredients-grid">
+                    <!-- Wyliczane matematycznie za pomocą skryptu -->
+                </ul>
+            </div>
         </div>
-    </div>
 
-    <div id="screen-dashboard" class="screen active">
-        <h1>📋 Moje Listy</h1>
-        <!--<div style="background: var(--card-bg); padding: 12px; border-radius: 6px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-    <label for="scale-slider" style="font-size: 14px; font-weight: bold; display: block; margin-bottom: 5px;"
-        🔍 Rozmiar interfejsu:
-    </label>
-    <input type="range" id="scale-slider" min="12" max="24" value="16" style="width: 100%; cursor: pointer;">-->
-</div>
+        <!-- ORYGINALNY EKRAN GŁÓWNY APLIKACJI -->
+        <div id="ekran-glowny">
+            <h2 class="app-title">📋 Moje Listy</h2>
+            <div class="section-subtitle">Wybierz listę lub stwórz nową</div>
 
-        <p class="subtitle">Wybierz listę lub stwórz nową</p>
-        <div class="flex-form">
-            <input type="text" id="new-list-name" placeholder="Nazwa nowej listy..." autocomplete="off">
-            <button id="create-list-btn">Stwórz</button>
+            <div class="list-creator">
+                <input type="text" id="nowa-lista-nazwa" placeholder="Nazwa nowej listy..." class="input-main">
+                <button id="przycisk-stworz" class="btn-create">Stwórz</button>
+            </div>
+
+            <!-- Kontener, w którym skrypt Firebase automatycznie ładuje listy -->
+            <div id="listy-kontener"></div>
         </div>
-        <ul id="dashboard-lists-el"></ul>
-    </div>
+        <!-- ORYGINALNY WIDOK DETALI WYBRANEJ LISTY -->
+        <div id="ekran-listy" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; width: 100%;">
+                <button id="btn-powrot" class="btn-delete" style="background-color: #333; margin: 0;">⬅ Menu</button>
+                <button id="btn-udostepnij" class="btn-create" style="background-color: #007bff; margin: 0;">🔗 Udostępnij</button>
+            </div>
+            
+            <h2 id="tytul-listy" class="app-title" style="text-align: left; margin-bottom: 20px;">🛒 Nazwa Listy</h2>
+            
+            <!-- Formularz dodawania pojedynczego przedmiotu do listy -->
+            <div class="list-creator">
+                <input type="text" id="nowy-produkt-nazwa" placeholder="Dodaj produkt do listy..." class="input-main">
+                <button id="przycisk-dodaj-produkt" class="btn-create">Dodaj</button>
+            </div>
 
-    <div id="screen-list-view" class="screen">
-    <!-- Pasek nawigacji całkowicie niezależny -->
-    <!-- Poprawiony kontener przycisków menu i udostępniania w Twoim kodzie -->
-<div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 16px; box-sizing: border-box;">
-    <!-- Tutaj znajduje się Twój oryginalny przycisk powrotu do Menu -->
-    <button id="back-btn" class="btn-delete" style="background-color: #333; margin: 0;">⬅ Menu</button>
-    
-    <!-- Tutaj znajduje się Twój oryginalny przycisk Udostępnij z dopisanym stylem pozycji -->
-    <button id="share-btn" class="btn-create" style="background-color: #007bff; margin: 0; position: relative; z-index: 1;">🔗 Udostępnij</button>
-</div>
+            <!-- Kontener wstrzykiwania produktów z podziałem na kategorie bazy danych -->
+            <div id="skladniki-listy"></div>
+        </div>
 
-        <h1 id="current-list-title">🛒 Lista</h1>
-        <p id="current-list-date" class="subtitle"></p>
-        <div class="flex-form">
-    <input type="text" id="item-input" placeholder="Dodaj produkt..." autocomplete="off">
-    <select id="item-category">
-        <option value="Inne">Inne</option>
-        <option value="Warzywa i Owoce">Warzywa / Owoce</option>
-        <option value="Nabiał">Nabiał</option>
-        <option value="Pieczywo">Pieczywo</option>
-        <option value="Mięso i Ryby">Mięso / Ryby</option>
-        <option value="Napoje">Napoje</option>
-        <option value="Chemia i Kosmetyki">Chemia / Dom</option>
-        <!-- NOWA KATEGORIA -->
-        <option value="Mrożonki">Mrożonki</option>
-    </select>
-    <button id="add-btn">Dodaj</button>
-    <!-- NOWY PRZYCISK MIKROFONU -->
-    <button id="mic-btn" style="background: #2196F3; padding: 12px;">🎙️</button>
-    </div>
+    </div> <!-- Koniec kontenera .container -->
+    <!-- LOGIKA KALKULATORA KUCHENNEGO ORAZ INTERFEJSU ZWIJANIA -->
+    <script>
+        (function() {
+            // Dokładne wagi z Twojego arkusza przeliczone na 1kg mięsa
+            const proporcjeMielone = [
+                { nazwa: "Płatki / bułka", iloscNaKg: 100 },
+                { nazwa: "Mleko", iloscNaKg: 100 },
+                { nazwa: "Cebula", iloscNaKg: 200 },
+                { nazwa: "G. muszkatoł.", iloscNaKg: 2.4 },
+                { nazwa: "Pieprz czarny", iloscNaKg: 4.8 },
+                { nazwa: "Pieprz biały", iloscNaKg: 3.6 },
+                { nazwa: "Pieprz ziołowy", iloscNaKg: 4.8 }
+            ];
 
-        <ul id="shopping-list"></ul>
-    </div>
+            const calcContainer = document.getElementById('calc-container');
+            const calcHeader = document.getElementById('calc-header');
+            const calcArrow = document.getElementById('calc-arrow');
+            const inputWaga = document.getElementById('waga-miesa');
+            const listaHtml = document.getElementById('lista-przypraw');
 
-    <!-- Główny plik skryptu aplikacji -->
+            if (!inputWaga || !listaHtml || !calcContainer || !calcHeader || !calcArrow) return;
+
+            // --- LOCAL STORAGE (STAN ZWIJANIA PANELU) ---
+            const isCollapsed = localStorage.getItem('mieloneCalcCollapsed') === 'true';
+            if (isCollapsed) {
+                calcContainer.classList.add('collapsed');
+                calcArrow.textContent = '▶';
+            }
+
+            calcHeader.addEventListener('click', () => {
+                const willCollapse = !calcContainer.classList.contains('collapsed');
+                calcContainer.classList.toggle('collapsed', willCollapse);
+                calcArrow.textContent = willCollapse ? '▶' : '▼';
+                localStorage.setItem('mieloneCalcCollapsed', willCollapse);
+            });
+
+            // --- MATEMATYKA PRZELICZANIA PROPORCJI ---
+            function przelicziWyswietl() {
+                const waga = parseFloat(inputWaga.value) || 0;
+                const przelicznik = waga / 1000;
+                listaHtml.innerHTML = '';
+
+                proporcjeMielone.forEach(item => {
+                    let ilosc = (item.iloscNaKg * przelicznik).toFixed(1);
+                    if (ilosc.endsWith('.0')) ilosc = parseInt(ilosc);
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span>${item.nazwa}</span><strong>${ilosc}g</strong>`;
+                    listaHtml.appendChild(li);
+                });
+
+                // Kalkulacja soli łączonej (16g mięso + 3.2g dodatki płatków i cebuli)
+                const solMieso = 16 * przelicznik;
+                const solDodatki = 3.2 * przelicznik;
+                let solRazem = (solMieso + solDodatki).toFixed(1);
+                if (solRazem.endsWith('.0')) solRazem = parseInt(solRazem);
+
+                const liSol = document.createElement('li');
+                liSol.className = "salt-box-full";
+                liSol.innerHTML = `
+                    <div class="salt-main-row"><span>Sól (razem)</span><strong>${solRazem}g</strong></div>
+                    <div class="salt-details">(mięso: ${solMieso.toFixed(1)}g + dodatki: ${solDodatki.toFixed(1)}g)</div>`;
+                listaHtml.appendChild(liSol);
+            }
+
+            inputWaga.addEventListener('input', przelicziWyswietl);
+            przelicziWyswietl();
+        })();
+    </script>
+    <!-- TWOJE ORYGINALNE SKRYPTY FIREBASE APP, DATABASE I CONFIG (DO NOT TOUCH) -->
+        <!-- Główny plik skryptu aplikacji -->
     <script type="module">// System czatu nie utnie tych linków, bo są rozbite na pojedyncze słowa
 const g = "https://www" + ".gstatic" + ".com/firebasejs/13.4.0/firebase-";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -749,77 +690,22 @@ if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
 }
 </script>
-    <!-- LOGIKA KALKULATORA KUCHENNEGO ORAZ INTERFEJSU ZWIJANIA -->
-    <script>
-        (function() {
-            const proporcjeMielone = [
-                { nazwa: "Płatki / bułka", iloscNaKg: 100 },
-                { nazwa: "Mleko", iloscNaKg: 100 },
-                { nazwa: "Cebula", iloscNaKg: 200 },
-                { nazwa: "G. muszkatoł.", iloscNaKg: 2.4 },
-                { nazwa: "Pieprz czarny", iloscNaKg: 4.8 },
-                { nazwa: "Pieprz biały", iloscNaKg: 3.6 },
-                { nazwa: "Pieprz ziołowy", iloscNaKg: 4.8 }
-            ];
-            
-            const calcContainer = document.getElementById('calc-container');
-            const calcHeader = document.getElementById('calc-header');
-            const calcArrow = document.getElementById('calc-arrow');
-            const inputWaga = document.getElementById('waga-miesa');
-            const listaHtml = document.getElementById('lista-przypraw');
-            
-            if (!inputWaga || !listaHtml || !calcContainer || !calcHeader || !calcArrow) return;
-            
-            // --- LOCAL STORAGE (STAN PANELU) ---
-            const isCollapsed = localStorage.getItem('mieloneCalcCollapsed') === 'true';
-            if (isCollapsed) {
-                calcContainer.classList.add('collapsed');
-                calcArrow.textContent = '▶';
-            }
-            
-            calcHeader.addEventListener('click', () => {
-                const willCollapse = !calcContainer.classList.contains('collapsed');
-                calcContainer.classList.toggle('collapsed', willCollapse);
-                calcArrow.textContent = willCollapse ? '▶' : '▼';
-                localStorage.setItem('mieloneCalcCollapsed', willCollapse);
+    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+    <script>eruda.init();</script>
+    <!--<script type="module">
+        // TUTAJ ZNAJDUJE SIĘ TWÓJ ORYGINALNY KOD:
+        // import { initializeApp } from "https://gstatic.com...";
+        // ... cała Twoja konfiguracja bazy danych, logiki otwierania list i eurd ...
+        
+        // REJESTRACJA SERVICE WORKERA PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('Service Worker zarejestrowany!', reg))
+                    .catch(err => console.log('Błąd rejestracji Service Workera:', err));
             });
-            
-            // --- MATEMATYKA PRZELICZANIA PRZYPRAW ---
-            function przelicziWyswietl() {
-                const waga = parseFloat(inputWaga.value) || 0;
-                const przelicznik = waga / 1000;
-                listaHtml.innerHTML = '';
-                
-                proporcjeMielone.forEach(item => {
-                    let ilosc = (item.iloscNaKg * przelicznik).toFixed(1);
-                    if (ilosc.endsWith('.0')) ilosc = parseInt(ilosc);
-                    const li = document.createElement('li');
-                    li.innerHTML = `<span>${item.nazwa}</span><strong>${ilosc}g</strong>`;
-                    listaHtml.appendChild(li);
-                });
-                
-                const solMieso = 16 * przelicznik;
-                const solDodatki = 3.2 * przelicznik;
-                let solRazem = (solMieso + solDodatki).toFixed(1);
-                if (solRazem.endsWith('.0')) solRazem = parseInt(solRazem);
-                
-                const liSol = document.createElement('li');
-                liSol.className = "salt-box-full";
-                liSol.innerHTML = `
-                    <div class="salt-main-row"><span>Sól (razem)</span><strong>${solRazem}g</strong></div>
-                    <div class="salt-details">(mięso: ${solMieso.toFixed(1)}g + dodatki: ${solDodatki.toFixed(1)}g)</div>`;
-                listaHtml.appendChild(liSol);
-            }
-            
-            inputWaga.addEventListener('input', przelicziWyswietl);
-            przelicziWyswietl();
-        })();
-    </script>
-    
-    <!-- DOŁĄCZENIE ZEWNĘTRZNEGO PLIKU SKRYPTÓW PO ZABEZPIECZENIU DRZEWA DOM -->
-    <!--
-    <script src="public/app.js"></script>
-    -->
+        }
+    </script>-->
     </body>
     
     </html>
