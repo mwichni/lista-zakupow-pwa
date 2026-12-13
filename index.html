@@ -12,6 +12,7 @@
     /* Gwarantuje płynne przewijanie oraz responsywność na każdym smartfonie */
     /* CAŁKOWITA REFORMACJA SKALOWANIA: Usuwamy wszelkie sztywne blokady */
     /* POPRAWKA PRZEŁĄCZANIA EKRANÓW: Usuwamy stąd display: flex !important */
+    /* NOWE, BEZPIECZNE PODŁOŻE DLA CAŁEJ APLIKACJI */
     html, body {
         background-color: #000000;
         color: #ffffff;
@@ -25,35 +26,36 @@
         box-sizing: border-box;
     }
     
-    /* KONTENER GŁÓWNY: Bezpieczny układ bez blokowania logiki display: none */
+    /* KONTENER: Centruje i daje boczny margines 92%, nie wtrąca się w display: none */
     .container {
-        width: 92%;
+        width: 92% !important;
         max-width: 440px; 
-        margin: 0 auto;
-        padding: 16px 4px 140px 4px;
+        margin: 0 auto !important;
+        padding: 16px 0 140px 0;
         box-sizing: border-box;
     }
     
-    /* Zabezpieczenie przed rozpychaniem krawędzi ekranu */
+    /* Wymuszenie poprawnego liczenia szerokości bez rozpychania ekranu */
     .container * {
         box-sizing: border-box !important;
     }
     
-    /* NAPRAWA WIDOKU TWOICH EKRANÓW APLIKACJI */
-    /* Pozwalamy Twojej logice JS z app.js swobodnie zarządzać przełączaniem widoków */
-    #ekran-glowny, #ekran-listy, #lista-glowna, #widok-listy {
-        box-sizing: border-box;
-        width: 100%;
+    /* --- ABSOLUTNY FIX PRZEŁĄCZANIA WIDOKÓW --- */
+    /* Te reguły gwarantują, że jeśli Twój JS nada jakiemukolwiek widokowi styl ukrycia, 
+       przeglądarka bezwzględnie go schowa, naprawiając dublowanie ekranów */
+    [style*="display: none"], 
+    .hidden,
+    #ekran-glowny[style*="display: none"], 
+    #ekran-listy[style*="display: none"],
+    #lista-glowna[style*="display: none"], 
+    #widok-listy[style*="display: none"] {
+        display: none !important;
     }
     
-    /* Jeśli ekran jest aktywny (wyświetlany przez JS), upewniamy się, że układa się w pionie */
-    #ekran-glowny[style*="display: block"], 
-    #ekran-listy[style*="display: block"],
-    #lista-glowna[style*="display: block"],
-    #widok-listy[style*="display: block"] {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 16px;
+    /* Elastyczne układanie elementów tylko w widocznych kontenerach */
+    #ekran-glowny, #ekran-listy, #lista-glowna, #widok-listy {
+        width: 100% !important;
+        box-sizing: border-box;
     }
 
     
